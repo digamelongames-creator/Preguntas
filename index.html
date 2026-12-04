@@ -1622,12 +1622,25 @@ function renderStats(){fillDeckSelect();
   const heat=$("#heat");if(heat)heat.onclick=e=>{const x=e.target.dataset&&e.target.dataset.d;if(x===undefined)return;$("#heatInfo").textContent=cap(relDay(+x))+" ("+fmtDay(+x)+"): "+e.target.dataset.v+" respuestas"}}
 
 /* ---------- ajustes ---------- */
+// Atrasadas: repasos con fecha de hoy o anterior y preguntas en aprendizaje que ya tocan.
+function overdueList(){const t=dayNum(now()),eot=dayTs(t+1),out=[];
+  for(const did in ST){const st=ST[did];for(const cid in st){const s=st[cid];if(!s||!s.ty||s.ty==="new")continue;
+    if(s.ty==="review"?s.due<=t:s.due<eot)out.push([did,cid])}}return out}
+// Las da por sabidas con «Muy fácil» (sin apuntarlas en el registro de respuestas).
+function bulkEasy(list){if(accFriend())return 0;const n=now(),t=dayNum(n),L=Object.assign({},dueLoad()),touched=new Set();
+  for(const [did,cid] of list){const s0=ST[did][cid];if(s0.ty==="review")L[s0.due]=Math.max(0,(L[s0.due]||0)-1);
+    const x=sched(s0,4,n,did,L);
+    if(x.ty==="review"){x.ivl=Math.max(10,Math.round(x.ivl*(0.92+Math.random()*0.2)));x.due=studyDay(t+x.ivl,t,L);L[x.due]=(L[x.due]||0)+1}
+    ST[did][cid]=x;touched.add(did)}
+  touched.forEach(did=>saveSrs(did));if(SYNC.url){clearTimeout(pushT);pushRemote()}return list.length}
 function renderSettings(){
   $("#settingsBody").innerHTML=
    '<div class="sec-t">Estudio</div>'+
    '<div class="field"><label for="defNew">Máximo de preguntas al día (repasos + nuevas)</label><input id="defNew" type="number" min="1" max="2000" value="'+dailyMax()+'"></div>'+
    '<div class="rowbtns"><button class="fbtn" id="saveDef">Guardar</button></div>'+
    '<p class="note">Primero entran los repasos, de los más atrasados a los más recientes, y el hueco que queda se llena con nuevas repartidas entre los temas. Los fallos que se repiten no cuentan otra vez. Sábados y domingos no hay preguntas: los repasos que caerían en fin de semana pasan al viernes o al lunes. Cada tema puede ponerse en pausa desde el menú ⋮ de la lista de mazos.</p>'+
+   (accFriend()?'':'<div class="sec-t">Atrasadas</div><p class="note">Da por sabidas todas las preguntas atrasadas como si las hubieras contestado bien con «Muy fácil»: cada una salta lo que le tocaría (mínimo 10 días), con un pequeño reparto para que no caigan todas el mismo día. No cuenta como respuestas en las estadísticas.</p>'+
+   '<div class="rowbtns"><button class="tbtn" id="bulkEasy">Dar por sabidas las atrasadas ('+overdueList().length+')</button></div>')+
    '<div class="sec-t">Guardado y sincronización</div>'+
    '<p class="note">El progreso se guarda en este dispositivo automáticamente. Para tenerlo también en otro móvil u ordenador, pega la URL de tu Realtime Database de Firebase.</p>'+
    '<div class="field"><label for="fbUrl">URL de Firebase Realtime Database (opcional)</label><input id="fbUrl" type="url" placeholder="https://tu-proyecto-default-rtdb.europe-west1.firebasedatabase.app" value="'+esc(SYNC.url)+'"></div>'+
@@ -1646,6 +1659,8 @@ function renderSettings(){
    '<div class="sec-t">Datos</div>'+
    '<p class="note">Banco incluido: '+BANK.length+' preguntas tipo test de '+deckList().filter(d=>!d.custom).length+' temas.</p>'+
    '<div class="rowbtns"><button class="tbtn danger" id="wipe">Reiniciar todo el progreso</button></div>';
+  if($("#bulkEasy"))$("#bulkEasy").onclick=async()=>{if(SYNC.url)await pullRemote();const list=overdueList();if(!list.length){toast("No tienes preguntas atrasadas");renderSettings();return}
+    confirmBox("¿Marcar "+list.length+" preguntas atrasadas como «Muy fácil»?","Dar por sabidas",()=>{const n=bulkEasy(list);toast(n+" preguntas reprogramadas");renderSettings()})};
   $("#vBarge").onchange=e=>{SYNC.bargeIn=e.target.checked;saveSyncCfg();toast(e.target.checked?"Podrás responder mientras lee":"Responderás cuando termine de leer")};
   $("#vRate").onchange=e=>{SYNC.voiceRate=+e.target.value;saveSyncCfg();toast("Velocidad guardada")};
   $("#saveDef").onclick=()=>{CFG.cap250=1;CFG.dailyMax=Math.max(1,parseInt($("#defNew").value)||250);saveCfg();toast("Guardado")};
