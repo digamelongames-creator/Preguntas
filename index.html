@@ -1160,11 +1160,18 @@ function renderVoice(){const box=$("#vVoice");if(!box||view!=="voice"||!V)return
   else if(V.phase==="intro")h+='<div class="rv-card"><div class="rv-done"><div class="rv-big">🎙</div><p>'+esc(V.introTxt||"")+'</p></div></div>';
   else h+='<div class="rv-card"><div class="rv-done"><div class="rv-big">🎙</div><p>Di el número del tema que quieres estudiar, por ejemplo «tema diecisiete».</p></div></div>';
   if(c)h+=marksRow(c.id);
-  h+='<div class="vhelp">Responde: <b>A · B · C</b>, <b>1 · 2 · 3</b> o <b>Alfa · Bravo · Charlie</b>'+(SYNC.bargeIn===false?'':', también mientras lee')+'. Comandos: «repite», '+(V.test?"«salta» (en blanco)":"«salta», «cambia de tema»")+', «pausa». Marcas: «estrella», «marca difícil», «marca fácil», «marca errónea», «marca la anterior».</div>';
+  h+='<div class="vhelp">Responde: <b>A · B · C</b>, <b>1 · 2 · 3</b> o <b>Alfa · Bravo · Charlie</b>'+(SYNC.bargeIn===false?'':', también mientras lee')+'. Comandos: «repite», '+(V.test?"«salta» (en blanco)":"«salta», «cambia de tema»")+', «pausa». Marcas: «estrella», «marca difícil», «marca fácil», «marca errónea», «marca la anterior». Con teclado: <b>1 · 2 · 3</b> o <b>A · B · C</b> para responder e <b>Intro</b> para seguir.</div>';
   h+='<div class="rv-actions"><button class="ghost" id="vExit">Salir</button>'+'<span class="vbtns">'+(V.on?'<button class="'+(V.phase==="a"||V.phase==="intro"?"ghost":"next-btn")+'" id="vPause">Pausa</button>':'<button class="'+(V.phase==="a"||V.phase==="intro"?"ghost":"next-btn")+'" id="vGo">'+(V.status==="paused"?"Continuar":"Empezar")+'</button>')+((V.phase==="a"&&V.cur)||V.phase==="intro"?'<button class="next-btn" id="vNext">Siguiente ›</button>':'')+'</span></div></div>';
   box.innerHTML=h;
   $("#vExit").onclick=voiceExit;if($("#vPause"))$("#vPause").onclick=voicePause;if($("#vGo"))$("#vGo").onclick=voiceResume;if($("#vNext"))$("#vNext").onclick=voiceSkipFeedback;
   box.querySelectorAll("[data-vo]").forEach(b=>b.onclick=()=>{if(V.phase==="a")return voiceSkipFeedback();if(V.phase==="q"&&V.on){V.gen++;try{V.rec&&V.rec.abort()}catch(e){}speechSynthesis.cancel();voiceGrade(+b.dataset.vo)}})}
+/* teclado en el modo voz: 1·2·3 o A·B·C para responder, Intro/Espacio/→ para seguir */
+document.addEventListener("keydown",e=>{if(view!=="voice"||!V||$("#sheetHost").innerHTML||e.ctrlKey||e.metaKey||e.altKey)return;
+  const tg=e.target&&e.target.tagName;if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT")return;
+  const k=(e.key||"").toLowerCase(),c=V.cur?CARDS[V.cur]:null;
+  let pos=k.length===1?(/^[1-3]$/.test(k)?+k-1:"abc".indexOf(k)):-1;
+  if(pos>=0&&c&&c.kind==="test"&&V.phase==="q"){e.preventDefault();V.on=true;V.gen++;stopBarge();try{V.rec&&V.rec.abort()}catch(err){}speechSynthesis.cancel();V.msg="";voiceGrade(pos);return}
+  if(k===" "||k==="enter"||k==="arrowright"){if(V.phase==="a"||V.phase==="intro"){e.preventDefault();voiceSkipFeedback()}else if(!V.on&&(k===" "||k==="enter")){e.preventDefault();voiceResume()}}});
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#mixVoice")&&view==="review"&&curDeck==="_mix"&&MIX)voiceStart("_mix")});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&V&&V.on)voicePause()});
 
