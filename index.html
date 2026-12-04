@@ -209,7 +209,7 @@ main{max-width:760px;margin:0 auto;padding-bottom:110px}
 .medit svg{width:14px;height:14px;fill:currentColor}
 .tnota{width:120px;text-align:right;font-family:var(--f-num);font-size:15px;padding-right:4px}
 .tnota b{font-weight:500}.tnota b.z{color:var(--zero)}
-.tbar{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.88rem;color:var(--rv-muted)}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;font-size:.88rem;color:var(--rv-muted)}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px}
 .tgrid button{border:1px solid var(--rv-border);background:var(--rv-raised);color:var(--rv-text);border-radius:6px;padding:7px 0;font:600 .78rem var(--f-rvm);cursor:pointer}
 .tgrid .an{background:var(--rv-accent-soft);border-color:var(--rv-accent);color:var(--rv-accent)}
@@ -217,6 +217,21 @@ main{max-width:760px;margin:0 auto;padding-bottom:110px}
 .tgrid .ko{background:var(--ko-bg);border-color:var(--ko);color:var(--ko)}
 .tgrid .bl{background:var(--rv-bg);color:var(--rv-muted);border-style:dashed}
 .tgrid .cur{outline:2px solid var(--rv-text);outline-offset:1px}
+.tclock{font-variant-numeric:tabular-nums;color:var(--rv-text);font-weight:600}
+.tside{display:none}
+@media (min-width:1000px){
+  body.testing main{max-width:1160px}
+  .tlay{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;align-items:start;padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .tlay>.rv{margin:0;max-width:none;width:100%}
+  .tlay #tGrid,.tlay .tmain>.tgrid{display:none}
+  .tside{display:flex;flex-direction:column;gap:10px;position:sticky;top:72px;margin-top:16px;max-height:calc(100vh - 92px);overflow:auto;background:var(--rv-raised);border:1px solid var(--rv-border);border-radius:14px;padding:14px;font-family:var(--f-rv);color:var(--rv-text)}
+  .tside h4{margin:0;font-size:.95rem;display:flex;justify-content:space-between;align-items:baseline}
+  .tside h4 span{font-weight:400;font-size:.8rem;color:var(--rv-muted)}
+  .tside .tgrid{grid-template-columns:repeat(10,1fr);gap:4px}
+  .tside .tgrid button{padding:6px 0;font-size:.7rem}
+  .tleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.75rem;color:var(--rv-muted)}
+  .tleg i{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid var(--rv-border);margin-right:4px;vertical-align:-1px}
+}
 .option.picked{border-color:var(--rv-accent);background:var(--rv-accent-soft)}
 .option.picked .letter{background:var(--rv-accent);border-color:var(--rv-accent);color:var(--rv-accent-ink)}
 .tcomp{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
@@ -649,18 +664,18 @@ function sched(s0,ease,n,did,L){const s=Object.assign({ty:"new",ivl:0,ease:2.5,s
     if(ease===1){s.step=0;s.due=n+LS[0]*60e3}
     else if(ease===2){s.due=n+(s.step===0?(LS[0]+LS[1])/2:LS[s.step])*60e3}
     else if(ease===3){s.step++;if(s.step>=LS.length)grad(1);else s.due=n+LS[s.step]*60e3}
-    else grad(4);
+    else grad(10);                          // Muy fácil: mínimo 10 días
   }else if(s.ty==="review"){
     if(ease===1){s.lap++;s.ease=Math.max(1.3,s.ease-.2);s.ivl=1;s.ty="relearn";s.step=0;s.due=n+RLS[0]*60e3}
     else{let iv;if(ease===2){iv=Math.max(s.ivl+1,Math.round(s.ivl*1.2));s.ease=Math.max(1.3,s.ease-.15)}
       else if(ease===3)iv=Math.max(s.ivl+1,Math.round(s.ivl*s.ease));
-      else{iv=Math.max(s.ivl+2,Math.round(s.ivl*s.ease*1.3));s.ease+=.15}
+      else{iv=Math.max(10,s.ivl+2,Math.round(s.ivl*s.ease*1.3));s.ease+=.15}
       s.ivl=Math.min(iv,cap);s.due=due(s.ivl)}
   }else{
     if(ease===1){s.step=0;s.due=n+RLS[0]*60e3}
     else if(ease===2){s.due=n+RLS[0]*60e3}
     else if(ease===3){s.ty="review";s.due=due(s.ivl)}
-    else{s.ty="review";s.ivl=Math.min(s.ivl+1,cap);s.due=due(s.ivl)}
+    else{s.ty="review";s.ivl=Math.min(Math.max(10,s.ivl+1),cap);s.due=due(s.ivl)}
   }
   s.reps++;return s}
 function ivlText(s,ease,did){const n=now(),x=sched(s,ease,n,did);
@@ -750,7 +765,7 @@ let view="decks",curDeck=null,statDeck="all",period=30;
 const ICON_MENU='<path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/>',ICON_BACK='<path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/>';
 function go(v,opts){view=v;if(opts&&opts.deck)curDeck=opts.deck;
   ["vDecks","vOverview","vReview","vStats","vSettings","vVoice","vMarks","vTestOv","vTest","vEstudio","vEstQ","vUsers","vTodo"].forEach(id=>$("#"+id).hidden=true);
-  const sub=v==="overview"||v==="review"||v==="voice"||v==="testov"||v==="test"||v==="estq";document.body.classList.toggle("reviewing",v==="review");
+  const sub=v==="overview"||v==="review"||v==="voice"||v==="testov"||v==="test"||v==="estq";document.body.classList.toggle("reviewing",v==="review");document.body.classList.toggle("testing",v==="test");
   $("#navIcon").innerHTML=sub?ICON_BACK:ICON_MENU;$("#navBtn").setAttribute("aria-label",sub?"Volver":"Menú");
   $("#fab").hidden=v!=="decks";$("#barCounts").hidden=v!=="review";$("#undoBtn").hidden=v!=="review"||!undo;$("#editBtn").hidden=v!=="review"||accFriend();$("#statDeck").hidden=v!=="stats";
   document.querySelectorAll(".dritem").forEach(b=>b.classList.toggle("on",b.dataset.go===v));
@@ -1290,13 +1305,22 @@ function renderTestOv(){const T=TESTS[curTest-1];if(!T){go("decks");return}const
 function startTest(fresh){const T=TESTS[curTest-1];let pg=fresh?null:TRES.prog[T.n];
   if(!pg){const order={};T.ids.forEach(id=>order[id]=shuffle3());pg={mode:CFG.testMode||"examen",ans:{},order,pos:0,ms:0,start:now(),done:{}};TRES.prog[T.n]=pg;saveTests()}
   TR={T,pg,qStart:now(),sessStart:now(),showGrid:false};go("test")}
+const testElapsed=()=>TR&&TR.pg?TR.pg.ms+(document.hidden?0:now()-TR.sessStart):0;
+const fmtClock=ms=>{const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60,p=n=>String(n).padStart(2,"0");return(h?h+":"+p(m):m)+":"+p(s)};
+let TCLK=null;
+function startTestClock(){clearInterval(TCLK);TCLK=setInterval(()=>{const el=$("#tClock");if(view!=="test"||!TR||TR.result||!el){clearInterval(TCLK);TCLK=null;return}el.textContent="⏱ "+fmtClock(testElapsed())},1000)}
+// El cronómetro no cuenta el tiempo con la app en segundo plano.
+document.addEventListener("visibilitychange",()=>{if(!TR||TR.result||!TR.pg)return;if(document.hidden)testSaveProg();else TR.sessStart=now()});
 function testSaveProg(){if(!TR)return;TR.pg.ms+=now()-TR.sessStart;TR.sessStart=now();saveTests()}
 function renderTest(){if(!TR){go("decks");return}const {T,pg}=TR,ids=T.ids,i=Math.min(pg.pos,ids.length-1),cid=ids[i],c=CARDS[cid],ex=pg.mode==="examen";
   const answered=Object.keys(pg.ans).length,ord=pg.order[cid]||[0,1,2],a=pg.ans[cid];
   const reveal=!ex&&a!=null;
-  let h='<div class="rv pad"><div class="tbar"><span class="mono">'+(i+1)+' / '+ids.length+'</span><span>'+answered+' respondidas</span><button class="ghost" id="tVoice">🎙 Voz</button><button class="ghost" id="tGrid">'+(TR.showGrid?"Ocultar mapa":"Mapa")+'</button></div>'+
+  const cellCl=id=>{const v=pg.ans[id];if(v==null)return"";return v==="b"?"bl":ex?"an":(CARDS[id]&&v===CARDS[id].a?"ok":"ko")};
+  const gridH=()=>'<div class="tgrid">'+ids.map((id,k)=>'<button class="'+cellCl(id)+(k===i?" cur":"")+'" data-tj="'+k+'" title="Pregunta '+(k+1)+'">'+(k+1)+'</button>').join("")+'</div>';
+  const nBl=ids.filter(id=>pg.ans[id]==="b").length,nNo=ids.filter(id=>pg.ans[id]==null).length;
+  let h='<div class="tlay"><div class="rv pad tmain"><div class="tbar"><span class="mono">'+(i+1)+' / '+ids.length+'</span><span class="tclock" id="tClock" title="Tiempo en este test">⏱ '+fmtClock(testElapsed())+'</span><span>'+answered+' respondidas</span><button class="ghost" id="tVoice">🎙 Voz</button><button class="ghost" id="tGrid">'+(TR.showGrid?"Ocultar mapa":"Mapa")+'</button></div>'+
     '<div class="rv-track"><div class="rv-fill" style="width:'+Math.round(100*answered/ids.length)+'%"></div></div>';
-  if(TR.showGrid)h+='<div class="tgrid">'+ids.map((id,k)=>{const v=pg.ans[id];let cl="";if(v!=null){cl=v==="b"?"bl":ex?"an":(v===CARDS[id].a?"ok":"ko")}return '<button class="'+cl+(k===i?" cur":"")+'" data-tj="'+k+'">'+(k+1)+'</button>'}).join("")+'</div>';
+  if(TR.showGrid)h+=gridH();
   if(!c){h+='<div class="rv-card"><p>Esta pregunta ya no existe.</p></div>'}
   else{const d=DECKS[c.did];
     h+='<div class="rv-card"><div class="rv-top"><span class="rv-num">'+(T.retry?"Falladas · ":"")+'Test '+T.n+' · '+(d.num!=null?"Tema "+d.num:esc(d.name))+'</span>'+(a==="b"?'<span class="chip past">en blanco</span>':'')+'</div><div class="qtext">'+nl(c.q)+'</div>'+
@@ -1311,10 +1335,13 @@ function renderTest(){if(!TR){go("decks");return}const {T,pg}=TR,ids=T.ids,i=Mat
       (last?'<button class="next-btn" id="tEnd">'+(ex?"Entregar":"Ver resultado")+'</button>':'<button class="next-btn" id="tNext">'+(a==null&&!ex?"Saltar ›":"Siguiente ›")+'</button>')+'</div>';
     if(ex&&!last)h+='<div class="rv-actions"><span></span><button class="ghost" id="tEnd">Entregar ahora</button></div>';
     h+='</div>'}
-  h+='</div>';$("#vTest").innerHTML=h;
+  h+='</div><aside class="tside"><h4>Preguntas <span>'+(ids.length-nNo-nBl)+' de '+ids.length+' contestadas</span></h4>'+gridH()+
+    '<div class="tleg"><span><i></i>Sin contestar '+nNo+'</span>'+(ex?'<span><i style="background:var(--rv-accent-soft);border-color:var(--rv-accent)"></i>Contestada</span>':'<span><i style="background:var(--ok-bg);border-color:var(--ok)"></i>Bien</span><span><i style="background:var(--ko-bg);border-color:var(--ko)"></i>Mal</span>')+'<span><i style="border-style:dashed"></i>En blanco '+nBl+'</span></div>'+
+    (nNo?'<button class="ghost" id="tNextNo">Ir a la siguiente sin contestar</button>':'')+'</aside></div>';$("#vTest").innerHTML=h;startTestClock();
   const go2=k=>{pg.pos=Math.max(0,Math.min(ids.length-1,k));TR.qStart=now();testSaveProg();renderTest();window.scrollTo(0,0)};
   $("#tGrid").onclick=()=>{TR.showGrid=!TR.showGrid;renderTest()};$("#tVoice").onclick=voiceStartTest;
-  $("#vTest").querySelectorAll("[data-tj]").forEach(b=>b.onclick=()=>{TR.showGrid=false;go2(+b.dataset.tj)});
+  $("#vTest").querySelectorAll("[data-tj]").forEach(b=>b.onclick=()=>{if(!b.closest(".tside"))TR.showGrid=false;go2(+b.dataset.tj)});
+  if($("#tNextNo"))$("#tNextNo").onclick=()=>{for(let j=1;j<=ids.length;j++){const k=(i+j)%ids.length;if(pg.ans[ids[k]]==null){go2(k);return}}};
   if($("#tPrev"))$("#tPrev").onclick=()=>go2(i-1);if($("#tNext"))$("#tNext").onclick=()=>go2(i+1);
   if($("#tBlank"))$("#tBlank").onclick=()=>{pg.ans[cid]="b";if(!ex){testSaveProg();renderTest()}else go2(i+1)};
   $("#vTest").querySelectorAll("[data-tend],#tEnd").forEach(b=>b.onclick=()=>{const left=ids.filter(id=>pg.ans[id]==null).length;
