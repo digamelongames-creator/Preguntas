@@ -1,0 +1,30 @@
+name: Correos temporales
+on:
+  schedule:
+    - cron: "17 6 * * 1"   # cada lunes por la mañana
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["temporales/**", ".github/temporales/**", ".github/workflows/temporales.yml"]
+permissions:
+  contents: write
+concurrency: temporales
+jobs:
+  temporales:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Actualizar lista y desactivar cuentas
+        env:
+          FIREBASE_SECRET: ${{ secrets.FIREBASE_SECRET }}
+        run: node .github/temporales/actualizar.js
+      - name: Guardar la lista si ha cambiado
+        run: |
+          if ! git diff --quiet -- dominios-temporales.txt || ! git ls-files --error-unmatch dominios-temporales.txt >/dev/null 2>&1; then
+            git -c user.name=github-actions -c user.email=actions@github.com add dominios-temporales.txt
+            git -c user.name=github-actions -c user.email=actions@github.com commit -q -m "Correos temporales: lista actualizada"
+            git pull -q --rebase && git push -q
+          else echo "Sin cambios en la lista"; fi

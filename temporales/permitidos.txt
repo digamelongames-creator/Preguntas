@@ -1,0 +1,18 @@
+# Dominios que nunca se bloquean aunque aparezcan en alguna lista pública.
+gmail.com
+googlemail.com
+hotmail.com
+hotmail.es
+outlook.com
+outlook.es
+live.com
+yahoo.com
+yahoo.es
+icloud.com
+me.com
+proton.me
+protonmail.com
+gmx.com
+gmx.es
+telefonica.net
+oposinator.com

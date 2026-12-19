@@ -1,0 +1,20 @@
+# Dominios de correo temporal añadidos a mano (uno por línea).
+# El workflow «Correos temporales» los junta con las listas públicas y genera dominios-temporales.txt.
+kruat.com
+klblogs.com
+nauvallo.com
+pmume.com
+rendfilm.com
+kosave.com
+knyda.com
+valuking.com
+mitsibishi.com
+costcrown.com
+woodkeys.com
+sealhat.com
+meetincome.com
+gamelug.com
+copigram.com
+farthy.com
+kahase.com
+skateru.com

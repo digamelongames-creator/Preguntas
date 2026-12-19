@@ -92,6 +92,16 @@ function pantallaLogin(modo = 'entrar', msg = '', okm = false) {
   </div>`;
 }
 
+// Correos temporales: la lista la publica la web (se actualiza cada lunes).
+let TEMPSET = null;
+async function correoTemporal(email) {
+  const dom = (email.split('@')[1] || '').toLowerCase(); if (!dom) return false;
+  if (!TEMPSET) {
+    try { const r = await fetch('https://www.oposinator.com/dominios-temporales.txt', { cache: 'no-cache' }); if (!r.ok) throw 0; TEMPSET = new Set((await r.text()).split(/\r?\n/).map(l => l.trim()).filter(l => l && l[0] !== '#')); }
+    catch (e) { return dom === 'kruat.com'; }
+  }
+  const p = dom.split('.'); for (let i = 0; i < p.length - 1; i++) if (TEMPSET.has(p.slice(i).join('.'))) return true; return false;
+}
 async function enviarLogin(form) {
   const modo = form.dataset.modo;
   const email = (ultimoEmail = form.querySelector('#femail').value.trim()), pass = form.querySelector('#fpass').value;
@@ -100,6 +110,7 @@ async function enviarLogin(form) {
     if (modo === 'registro') {
       nombreRegistro = form.querySelector('#fnombre').value.trim().replace(/\s+/g, ' ');
       if (!NOMBRE_OK.test(nombreRegistro)) return pantallaLogin('registro', 'El nombre de jugador debe tener de 3 a 18 caracteres: letras, números, espacios, punto, guion o guion bajo.');
+      if (await correoTemporal(email)) return pantallaLogin('registro', 'No se admiten correos temporales. Regístrate con tu correo habitual (Gmail, Outlook, iCloud…).');
       const c = await createUserWithEmailAndPassword(auth, email, pass);
       await updateProfile(c.user, { displayName: nombreRegistro });
       await sendEmailVerification(c.user).catch(() => {});

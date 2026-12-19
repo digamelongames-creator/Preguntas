@@ -1695,6 +1695,11 @@ const ADMIN_EMAILS=["diegojdevesa@gmail.com"];
 const CUE_DB=DEFAULT_FB+"/mazosOposicion/cuentas";
 const CUE_KEY="mazosOposicion.cuenta",ACC_SKEY="mazosOposicion.sesion",ACC_DKEY="mazosOposicion.dispositivo";
 const NOMBRE_OK=/^[\p{L}\p{N} _.-]{3,18}$/u;
+// Correos temporales (temp-mail y similares): no se admiten en el registro. Lista: dominios-temporales.txt (se actualiza cada lunes).
+let TEMPSET=null;
+async function correoTemporal(email){const dom=(email.split("@")[1]||"").toLowerCase();if(!dom)return false;
+  if(!TEMPSET){try{const r=await fetch("dominios-temporales.txt",{cache:"no-cache"});if(!r.ok)throw 0;TEMPSET=new Set((await r.text()).split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&l[0]!=="#"))}catch(e){TEMPSET=new Set(["kruat.com"]);setTimeout(()=>{TEMPSET=null},1)}}
+  const p=dom.split(".");for(let i=0;i<p.length-1;i++)if(TEMPSET.has(p.slice(i).join(".")))return true;return false}
 let ACC=null,CUE=null,TOK={t:"",exp:0};
 const accFriend=()=>!!(ACC&&!ACC.admin);
 const temaOk=()=>true;
@@ -1753,7 +1758,7 @@ function accScreen(inicial,aviso){return new Promise(res=>{const d=document.crea
       try{await authApi("sendOobCode",{requestType:"PASSWORD_RESET",email});show("entrar","Te hemos enviado un correo para cambiar la contraseña.",true)}catch(er){show("entrar",authErrTxt(er.code))}};
     f.onsubmit=async e=>{e.preventDefault();email=$("#accE").value.trim().toLowerCase();const pass=$("#accC").value;const btn=f.querySelector(".fbtn");
       if(reg){nombre=$("#accN").value.trim().replace(/\s+/g," ");if(!NOMBRE_OK.test(nombre))return show("registro","El nombre debe tener de 3 a 18 caracteres: letras, números, espacios, punto, guion o guion bajo.")}
-      if(!/^\S+@\S+\.\S+$/.test(email))return show(modo,"Escribe un correo válido.");if(pass.length<6)return show(modo,reg?"La contraseña debe tener al menos 6 caracteres.":"Escribe tu contraseña.");
+      if(!/^\S+@\S+\.\S+$/.test(email))return show(modo,"Escribe un correo válido.");if(reg&&await correoTemporal(email))return show(modo,"No se admiten correos temporales. Regístrate con tu correo habitual (Gmail, Outlook, iCloud…).");if(pass.length<6)return show(modo,reg?"La contraseña debe tener al menos 6 caracteres.":"Escribe tu contraseña.");
       btn.disabled=true;btn.textContent=reg?"Creando…":"Entrando…";
       try{if(reg){const c=await authApi("signUp",{email,password:pass,returnSecureToken:true});
           const u=await authApi("update",{idToken:c.idToken,displayName:nombre,returnSecureToken:true}).catch(()=>null);

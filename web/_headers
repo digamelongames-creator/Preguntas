@@ -7,3 +7,6 @@
   Access-Control-Allow-Origin: *
 /duelo/DueloDePreguntas.apk
   Content-Type: application/vnd.android.package-archive
+/dominios-temporales.txt
+  Cache-Control: public, max-age=3600
+  Access-Control-Allow-Origin: *
