@@ -507,7 +507,7 @@ const NAMES={4:"Unión Europea y organismos internacionales",5:"Administración 
  17:"Delitos contra las personas",18:"Delitos contra el patrimonio",27:"Derechos humanos",28:"Globalización y antiglobalización",
  29:"Actitudes y valores sociales",30:"Principios éticos de la sociedad actual",31:"Inmigración",32:"Geografía humana",33:"Seguridad",
  34:"Drogodependencias",35:"Desarrollo sostenible",38:"Informática básica y sistemas operativos",39:"Redes informáticas",
- 40:"Inteligencia y fuentes abiertas",41:"Ciberdelincuencia",42:"Armas de fuego",45:"Seguridad vial"};
+ 37:"Ortografía de la lengua española",40:"Inteligencia y fuentes abiertas",41:"Ciberdelincuencia",42:"Armas de fuego",43:"El vehículo prioritario",44:"Conducción de vehículos prioritarios",45:"Seguridad vial"};
 const TOP=new Set([2,3,7,8,9,14,16,21]),IMP=new Set([10,17,18,19,20,25,27,34,41,42]);
 const WEAK0=[4,23,27,28,29,30];
 const BLOCK=n=>n<=26?"Ciencias jurídicas":n<=37?"Ciencias sociales":"Materias técnico-científicas";
@@ -521,6 +521,7 @@ let REF={};                                          // REF[did]={items:{cid:{te
 let CUSTOM={};                                       // CUSTOM[did]={cards:{},edits:{},hidden:[]}
 let BANK=[]; // las preguntas se descargan de Firebase al entrar (cargarBanco)
 let ESTUDIO=[];
+let FIJOS=[]; // test fijos (exámenes reales): [{n,titulo,qs:[{id,tema,q,opts,a,exp}]}]
 
 function deckIdFor(tema){return"t"+parseInt(String(tema),10)}
 function buildIndex(){
@@ -535,6 +536,10 @@ function buildIndex(){
     T.pags.forEach(pg=>pg.qs.forEach((q,i)=>{const id="e"+n+"p"+pg.p+"q"+i;if(CUSTOM[did]?.hidden?.includes(id))return;
       const c=Object.assign({id,did,kind:"test",q:q.q,opts:q.opts,a:q.a,exp:q.exp||"",warn:"",ref:q.ref||"",ord:ord++,sub:"",pag:pg.p},CUSTOM[did]?.edits?.[id]||{});
       CARDS[id]=c;DCARDS[did].push(id)}))});
+  // Las preguntas de un test fijo solo entran en el mazo de su tema cuando ya se han respondido en el test.
+  FIJOS.forEach(T=>T.qs.forEach(q=>{const n=parseInt(q.tema,10),did=deckIdFor(n);ensureDeck(did,n,NAMES[n]||("Tema "+n));if(CUSTOM[did]?.hidden?.includes(q.id))return;
+    CARDS[q.id]=Object.assign({id:q.id,did,kind:"test",q:q.q,opts:q.opts,a:q.a,exp:q.exp||"",warn:"",ord:ord++,sub:"",fijo:true},CUSTOM[did]?.edits?.[q.id]||{});
+    if(ST[did]?.[q.id])DCARDS[did].push(q.id)}));
   for(const [did,cd] of Object.entries(CFG.customDecks||{})){ensureDeck(did,cd.num??null,cd.name)}
   for(const [did,cu] of Object.entries(CUSTOM)){if(!DECKS[did])continue;
     for(const c of Object.values(cu.cards||{})){CARDS[c.id]=Object.assign({ord:ord++},c,{did});DCARDS[did].push(c.id)}}
@@ -542,7 +547,7 @@ function buildIndex(){
   buildTests();bump();
 }
 const dcfg=did=>CFG.decks[did]||(CFG.decks[did]={});
-const deckList=()=>Object.values(DECKS).sort((a,b)=>(a.num??999)-(b.num??999)||a.name.localeCompare(b.name,"es"));
+const deckList=()=>Object.values(DECKS).filter(d=>d.custom||CFG.customDecks?.[d.id]||(DCARDS[d.id]||[]).length||!FIJOS.some(T=>T.qs.some(q=>deckIdFor(q.tema)===d.id))).sort((a,b)=>(a.num??999)-(b.num??999)||a.name.localeCompare(b.name,"es"));
 const stOf=cid=>{const c=CARDS[cid];return c&&ST[c.did]?.[cid]};
 const typeOf=s=>s?s.ty:"new";
 const isLearnT=t=>t==="learn"||t==="relearn";
@@ -924,8 +929,10 @@ function renderOverview(){const d=DECKS[curDeck];if(!d){go("decks");return}const
 
 /* ---------- revisor ---------- */
 let cur=null,phase="q",shownAt=0,order=[0,1,2],chosen=null,grade=3,auto=null,elapsed=0,undo=null,hpos=-1;
+// En los test fijos las opciones van en su orden original (hay respuestas como «la alternativa anterior»).
+const ordenDe=cid=>CARDS[cid]?.fijo?[0,1,2]:shuffle3();
 function shuffle3(){const a=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function showNext(){cur=nextCard(curDeck,sess.last);phase="q";chosen=null;grade=3;auto=null;elapsed=0;order=shuffle3();shownAt=now();hpos=-1;renderCard()}
+function showNext(){cur=nextCard(curDeck,sess.last);phase="q";chosen=null;grade=3;auto=null;elapsed=0;order=ordenDe(cur);shownAt=now();hpos=-1;renderCard()}
 function renderBar(){const k=counts(curDeck),ty=cur?typeOf(stOf(cur)):"",T=ty==="new"?"n":isLearnT(ty)?"l":"r";
   $("#barCounts").innerHTML='<span class="bc-n'+(cur&&T==="n"?" cur":"")+'">'+k.n+'</span><span class="bc-l'+(cur&&T==="l"?" cur":"")+'">'+k.l+'</span><span class="bc-r'+(cur&&T==="r"?" cur":"")+'">'+k.r+'</span>';
   $("#undoBtn").hidden=!undo;$("#editBtn").hidden=!cur||accFriend();return k}
@@ -989,7 +996,7 @@ function goBack(){if(!sess.hist.length)return;if(hpos===-1)hpos=sess.hist.length
 function goFwd(){if(hpos<0)return;if(hpos<sess.hist.length-1)hpos++;else hpos=-1;renderCard();window.scrollTo(0,0)}
 $("#undoBtn").onclick=()=>{if(!undo)return;const c=CARDS[undo.cid];if(!c){undo=null;renderBar();return}const st=ST[c.did];
   if(undo.before)st[undo.cid]=undo.before;else delete st[undo.cid];const L=LOG[undo.ds]||[];for(let i=L.length-1;i>=0;i--)if(L[i].c===undo.cid){L.splice(i,1);break}
-  saveSrs(c.did);saveLog(undo.ds);sess.hist.pop();sess.done--;undo.ok?sess.ok--:sess.bad--;cur=undo.cid;undo=null;phase="q";chosen=null;auto=null;order=shuffle3();shownAt=now();hpos=-1;renderCard();toast("Respuesta deshecha")};
+  saveSrs(c.did);saveLog(undo.ds);sess.hist.pop();sess.done--;undo.ok?sess.ok--:sess.bad--;cur=undo.cid;undo=null;phase="q";chosen=null;auto=null;order=ordenDe(cur);shownAt=now();hpos=-1;renderCard();toast("Respuesta deshecha")};
 $("#editBtn").onclick=()=>{const id=hpos>=0?sess.hist[hpos].cid:cur;if(id)cardForm(CARDS[id].did,id)};
 document.addEventListener("keydown",e=>{if(view!=="review"||$("#sheetHost").innerHTML)return;
   if(e.key==="ArrowLeft"){e.preventDefault();goBack();return}
@@ -1124,7 +1131,7 @@ function voiceStartTest(){if(!TR||TR.result)return;if(!voiceOK()){toast("Este na
 function voiceTestNext(){const {T,pg}=TR,ids=T.ids;let k=-1;
   for(let j=0;j<ids.length;j++){const q=(pg.pos+j)%ids.length;if(pg.ans[ids[q]]==null&&CARDS[ids[q]]&&CARDS[ids[q]].kind==="test"){k=q;break}}
   if(k<0){voiceStop();finishTest();try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance("Test terminado. Tu nota es "+fmtNota(TR.result.nota)+".");u.lang="es-ES";speechSynthesis.speak(u)}catch(e){}return}
-  pg.pos=k;const cid=ids[k];V.cur=cid;V.phase="q";V.order=pg.order[cid]||(pg.order[cid]=shuffle3());V.chosen=null;V.heard="";V.t0=null;V.tq=now();renderVoice();voiceAsk()}
+  pg.pos=k;const cid=ids[k];V.cur=cid;V.phase="q";V.order=pg.order[cid]||(pg.order[cid]=ordenDe(cid));V.chosen=null;V.heard="";V.t0=null;V.tq=now();renderVoice();voiceAsk()}
 async function voiceTestGrade(pos){stopBarge();V.reading=false;const gg=V.gen,live=()=>V&&V.on&&V.gen===gg;const {pg}=TR,cid=V.cur,c=CARDS[cid],oi=V.order[pos],ok=oi===c.a,ms=Math.min(120000,now()-(V.t0||V.tq||now())),ex=pg.mode==="examen";
   pg.ans[cid]=oi;V.chosen=oi;V.lastDone=cid;V.last=cid;V.done++;if(ok)V.ok++;
   if(!ex&&!pg.done[cid]){commit(cid,ok?preGrade(ms):1,ms,oi);pg.done[cid]=1}
@@ -1137,7 +1144,7 @@ async function voiceNext(){if(!V||!V.on)return;if(V.test)return voiceTestNext();
   if(!cid&&V.did==="_mix"){MIX=null;V.did=null;return voiceAskTema("Has terminado la mezcla. "+V.ok+" aciertos de "+V.done+". ¿Quieres un tema? Di el número o di salir.")}
   if(!cid){const d=DECKS[V.did];return voiceAskTema("Has terminado el tema "+(d.num??d.name)+". "+V.ok+" aciertos de "+V.done+". ¿Quieres otro tema? Di el número o di salir.")}
   const c=CARDS[cid];if(c.kind!=="test"){V.last=cid;return voiceBasic(cid)}
-  V.cur=cid;V.phase="q";V.order=shuffle3();V.chosen=null;V.heard="";V.t0=null;V.tq=now();renderVoice();voiceAsk()}
+  V.cur=cid;V.phase="q";V.order=ordenDe(cid);V.chosen=null;V.heard="";V.t0=null;V.tq=now();renderVoice();voiceAsk()}
 async function voiceRead(){const c=CARDS[V.cur],g=V.gen;V.readText=normTxt(c.q+" "+c.opts.join(" "));await say(c.q);for(let p=0;p<3;p++){if(!V||!V.on||V.gen!==g)return;V.label=p;V.labelAt=now();await say("ABC"[p]+". "+c.opts[V.order[p]])}if(V&&V.gen===g)V.t0=now()}
 async function voiceAnswer(){let miss=0;const g=V.gen;
   while(V&&V.on&&V.gen===g){const alts=await hear(null,1);if(!V||!V.on||V.gen!==g)return;
@@ -1274,14 +1281,18 @@ function buildTests(){const byT={};
   for(const [t,ids] of Object.entries(byT)){ids.sort((a,b)=>hash32(a+"·mezcla")-hash32(b+"·mezcla"));const n=ids.length,off=(hash32("tema"+t)%1000)/1e7;
     ids.forEach((id,k)=>keyed.push([(k+0.5)/n+off,id]))}
   keyed.sort((a,b)=>a[0]-b[0]);
-  TESTS=[];for(let i=0;i<keyed.length;i+=100)TESTS.push({n:TESTS.length+1,ids:keyed.slice(i,i+100).map(x=>x[1])})}
+  const usados=new Set(FIJOS.map(T=>T.n));let n=0;
+  TESTS=[];for(let i=0;i<keyed.length;i+=100){do n++;while(usados.has(n));TESTS.push({n,ids:keyed.slice(i,i+100).map(x=>x[1])})}
+  FIJOS.forEach(T=>{const ids=T.qs.map(q=>q.id).filter(id=>CARDS[id]);if(ids.length)TESTS.push({n:T.n,titulo:T.titulo||"",fijo:true,ids})});
+  TESTS.sort((a,b)=>a.n-b.n)}
+const testN=n=>TESTS.find(T=>T.n===n);
 const saveTests=()=>touch("tests/main");
 const notaDe=(ok,ko,tot)=>tot?Math.max(0,(ok-ko*0.5)/tot*10):0;
 const fmtNota=x=>x.toFixed(2).replace(".",",");
 function testRows(){if(!TESTS.length)return"";let h='<div class="grp pad">Test · simulacros de '+TESTS[0].ids.length+' preguntas</div>';
   TESTS.forEach(T=>{const rs=TRES.results[T.n]||[],last=rs[rs.length-1],pg=TRES.prog[T.n];
     const cls=pg?"due":(last?"done":"");
-    const info=T.ids.length+" preguntas · "+(pg?'<span class="when">en curso: pregunta '+(Object.keys(pg.ans||{}).length+1)+'</span>':last?"última nota "+fmtNota(last.nota)+" · "+relDay(dayNum(last.t))+(rs.length>1?" · "+rs.length+" intentos":""):"sin hacer");
+    const info=(T.titulo?esc(T.titulo)+" · ":"")+T.ids.length+" preguntas · "+(pg?'<span class="when">en curso: pregunta '+(Object.keys(pg.ans||{}).length+1)+'</span>':last?"última nota "+fmtNota(last.nota)+" · "+relDay(dayNum(last.t))+(rs.length>1?" · "+rs.length+" intentos":""):"sin hacer");
     h+='<div class="deck pad '+cls+'"><button class="main" data-test="'+T.n+'"><span class="mark"></span><span class="dn"><span class="nm">Test '+T.n+'</span><small>'+info+'</small></span></button>'+
       '<div class="tnota tabnum">'+(last?'<b class="'+(last.nota>=5?"c-r":"c-l")+'">'+fmtNota(last.nota)+'</b>':'<b class="z">—</b>')+'</div></div>'});
   return h}
@@ -1289,21 +1300,21 @@ function testComposition(T){const c={};T.ids.forEach(id=>{const d=CARDS[id]&&CAR
   return Object.entries(c).map(([d,n])=>[DECKS[d],n]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1])}
 let curTest=null,TR=null;
 function openTest(n){curTest=n;go("testov")}
-function renderTestOv(){const T=TESTS[curTest-1];if(!T){go("decks");return}const rs=TRES.results[T.n]||[],pg=TRES.prog[T.n],comp=testComposition(T);
+function renderTestOv(){const T=testN(curTest);if(!T){go("decks");return}const rs=TRES.results[T.n]||[],pg=TRES.prog[T.n],comp=testComposition(T);
   const mode=CFG.testMode||"examen";
-  let h='<div class="ov pad"><h2>Test '+T.n+'</h2><div class="ovmeta">'+T.ids.length+' preguntas de '+comp.length+' temas · acierto +1, fallo −0,5, en blanco 0</div>'+
+  let h='<div class="ov pad"><h2>Test '+T.n+'</h2>'+(T.titulo?'<div class="ovmeta"><b>'+esc(T.titulo)+'</b></div>':'')+'<div class="ovmeta">'+T.ids.length+' preguntas de '+comp.length+' temas · acierto +1, fallo −0,5, en blanco 0</div>'+
     '<div class="seg2" style="justify-content:center"><button class="seg'+(mode==="examen"?" on":"")+'" data-tm="examen">Modo examen</button><button class="seg'+(mode==="estudio"?" on":"")+'" data-tm="estudio">Corregir al momento</button></div>'+
     '<div class="ovmeta" style="max-width:420px">'+(mode==="examen"?"Respondes todas, puedes volver atrás y cambiar respuestas, y ves la nota al entregar.":"Ves si aciertas y la explicación después de cada pregunta.")+'</div>'+
     '<button class="bigbtn" id="tStart">'+(pg?"Continuar (pregunta "+(Object.keys(pg.ans||{}).length+1)+")":"Empezar")+'</button>'+(pg?'<button class="chipbtn" id="tRestart">Empezar de cero</button>':'')+'</div>';
   if(rs.length)h+='<div class="sec pad"><h3>Intentos</h3><div class="tblwrap"><table class="plan"><thead><tr><th>Fecha</th><th style="text-align:right">Aciertos</th><th style="text-align:right">Fallos</th><th style="text-align:right">Blanco</th><th style="text-align:right">Nota</th></tr></thead><tbody>'+
     rs.slice().reverse().map(r=>'<tr><td>'+fmtDay(dayNum(r.t))+' · '+Math.round(r.ms/60000)+' min</td><td class="num good">'+r.ok+'</td><td class="num bad">'+r.ko+'</td><td class="num">'+r.bl+'</td><td class="num"><b>'+fmtNota(r.nota)+'</b></td></tr>').join("")+'</tbody></table></div></div>';
-  h+='<div class="sec pad"><h3>Preguntas por tema</h3><p class="sub">Reparto proporcional al número de preguntas de cada tema en el banco</p><div class="tcomp">'+
+  h+='<div class="sec pad"><h3>Preguntas por tema</h3><p class="sub">'+(T.fijo?"Las del examen, en su orden original":"Reparto proporcional al número de preguntas de cada tema en el banco")+'</p><div class="tcomp">'+
     comp.map(([d,n])=>'<span>'+(d.num!=null?"T"+d.num:esc(d.name))+' <b>'+n+'</b></span>').join("")+'</div></div>';
   $("#vTestOv").innerHTML=h;
   $("#vTestOv").querySelectorAll("[data-tm]").forEach(b=>b.onclick=()=>{CFG.testMode=b.dataset.tm;saveCfg();renderTestOv()});
   $("#tStart").onclick=()=>startTest(false);if($("#tRestart"))$("#tRestart").onclick=()=>confirmBox("¿Descartar el intento en curso y empezar de cero?","Empezar de cero",()=>startTest(true))}
-function startTest(fresh){const T=TESTS[curTest-1];let pg=fresh?null:TRES.prog[T.n];
-  if(!pg){const order={};T.ids.forEach(id=>order[id]=shuffle3());pg={mode:CFG.testMode||"examen",ans:{},order,pos:0,ms:0,start:now(),done:{}};TRES.prog[T.n]=pg;saveTests()}
+function startTest(fresh){const T=testN(curTest);let pg=fresh?null:TRES.prog[T.n];
+  if(!pg){const order={};T.ids.forEach(id=>order[id]=ordenDe(id));pg={mode:CFG.testMode||"examen",ans:{},order,pos:0,ms:0,start:now(),done:{}};TRES.prog[T.n]=pg;saveTests()}
   TR={T,pg,qStart:now(),sessStart:now(),showGrid:false};go("test")}
 const testElapsed=()=>TR&&TR.pg?TR.pg.ms+(document.hidden?0:now()-TR.sessStart):0;
 const fmtClock=ms=>{const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60,p=n=>String(n).padStart(2,"0");return(h?h+":"+p(m):m)+":"+p(s)};
@@ -1351,7 +1362,8 @@ function renderTest(){if(!TR){go("decks");return}const {T,pg}=TR,ids=T.ids,i=Mat
     pg.ans[cid]=oi;
     if(!ex){commitTestAnswer(cid,oi);testSaveProg();renderTest()}else{testSaveProg();renderTest();setTimeout(()=>{if(TR&&pg.pos===i&&i<ids.length-1)go2(i+1)},350)}})}
 function commitTestAnswer(cid,oi){const pg=TR.pg;if(pg.done[cid]||!CARDS[cid])return;const c=CARDS[cid],ms=Math.min(120000,now()-TR.qStart);
-  commit(cid,oi===c.a?preGrade(ms):1,ms,oi);pg.done[cid]=1}
+  commit(cid,oi===c.a?preGrade(ms):1,ms,oi);pg.done[cid]=1;
+  if(c.fijo&&!DCARDS[c.did].includes(cid)){DCARDS[c.did].push(cid);bump()}}
 function finishTest(){const {T,pg}=TR;let ok=0,ko=0,bl=0;const per={};
   T.ids.forEach(id=>{const c=CARDS[id];if(!c)return;const a=pg.ans[id],d=c.did;per[d]=per[d]||{ok:0,ko:0,bl:0};
     if(a==null||a==="b"){bl++;per[d].bl++;return}if(pg.mode==="examen")commitTestAnswer(id,a);if(a===c.a){ok++;per[d].ok++}else{ko++;per[d].ko++}});
@@ -1372,7 +1384,7 @@ function renderTestResult(){const {T,result:r,per,ans}=TR;
   $("#vTest").querySelectorAll("[data-mopen]").forEach(b=>b.onclick=()=>b.parentElement.classList.toggle("open"));
   $("#tBack").onclick=()=>{TR=null;go("decks")};$("#tAgain").onclick=()=>{if(T.retry)startRetry(T,T.ids);else{TR=null;startTest(true)}};
   if($("#tFails"))$("#tFails").onclick=()=>startRetry(T,fails)}
-function startRetry(T0,ids){const order={};ids.forEach(id=>order[id]=shuffle3());
+function startRetry(T0,ids){const order={};ids.forEach(id=>order[id]=ordenDe(id));
   const pg={mode:CFG.testMode||"examen",ans:{},order,pos:0,ms:0,start:now(),done:{}};
   TR={T:{n:T0.n,ids:ids.slice(),retry:true},pg,qStart:now(),sessStart:now(),showGrid:false};go("test");window.scrollTo(0,0)}
 /* ---------- estudio: preguntas por página del temario ---------- */
@@ -1883,7 +1895,7 @@ function renderUserDetail(){const u=UV.open,x=UV.perf[u];if(!x)return;const s=ac
 const BANCO_DB=DEFAULT_FB+"/oposinator/banco";
 async function bancoFetch(path,opts){const t=await authToken();const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);
   try{return await fetch(BANCO_DB+path+".json?auth="+encodeURIComponent(t),Object.assign({signal:ctl.signal},opts||{}))}finally{clearTimeout(tm)}}
-function bancoAplicar(d){if(Array.isArray(d))d={q:d,e:[]};if(!d||!Array.isArray(d.q)||!d.q.length)return false;BANK=d.q;ESTUDIO=Array.isArray(d.e)?d.e:[];return true}
+function bancoAplicar(d){if(Array.isArray(d))d={q:d,e:[]};if(!d||!Array.isArray(d.q)||!d.q.length)return false;BANK=d.q;ESTUDIO=Array.isArray(d.e)?d.e:[];FIJOS=Array.isArray(d.x)?d.x:[];return true}
 async function cargarBanco(){if(!idb)idb=await idbOpen();let cache=null;try{cache=await idbGet("banco")}catch(e){}
   if(navigator.onLine){try{const rv=await bancoFetch("/version");
       if(rv.ok){const v=await rv.json();
@@ -1891,8 +1903,14 @@ async function cargarBanco(){if(!idb)idb=await idbOpen();let cache=null;try{cach
     catch(e){}}
   if(cache&&cache.json){try{return bancoAplicar(JSON.parse(cache.json))}catch(e){}}return false}
 async function subirBanco(file){const txt=await file.text();let d;try{d=JSON.parse(txt)}catch(e){throw new Error("el archivo no es un JSON válido")}
-  if(Array.isArray(d))d={q:d,e:[]};if(!d||!Array.isArray(d.q)||!d.q.length||!d.q[0].q||!Array.isArray(d.q[0].opts))throw new Error("el archivo no tiene el formato del banco");
-  const j=JSON.stringify({formato:"banco-mazos-1",q:d.q,e:d.e||[]});
+  // Un archivo de test (test-43.json) se añade al banco actual; un banco completo conserva los test ya subidos.
+  const esTest=d&&d.formato==="test-mazos-1";
+  if(esTest&&!(Array.isArray(d.tests)&&d.tests.length&&d.tests.every(T=>Number.isInteger(T.n)&&Array.isArray(T.qs)&&T.qs.length&&T.qs.every(q=>q.id&&q.tema&&q.q&&Array.isArray(q.opts)&&q.opts.length===3&&[0,1,2].includes(q.a)))))throw new Error("el archivo del test no tiene el formato correcto");
+  const ra=await bancoFetch("/preguntas");if(!ra.ok)throw new Error(await fbErr(ra));const ja=await ra.json(),act=typeof ja==="string"?JSON.parse(ja):null;
+  if(esTest){if(!act||!Array.isArray(act.q)||!act.q.length)throw new Error("primero hay que subir el banco de preguntas");
+    const ns=new Set(d.tests.map(T=>T.n));d={q:act.q,e:act.e,x:(act.x||[]).filter(T=>!ns.has(T.n)).concat(d.tests)}}
+  if(Array.isArray(d))d={q:d,e:[]};if(d&&!d.x&&act&&act.x)d.x=act.x;if(!d||!Array.isArray(d.q)||!d.q.length||!d.q[0].q||!Array.isArray(d.q[0].opts))throw new Error("el archivo no tiene el formato del banco");
+  const j=JSON.stringify({formato:"banco-mazos-1",q:d.q,e:d.e||[],x:d.x||[]});
   let r=await bancoFetch("/preguntas",{method:"PUT",body:JSON.stringify(j)});if(!r.ok)throw new Error(await fbErr(r));
   const v=now();r=await bancoFetch("/version",{method:"PUT",body:JSON.stringify(v)});if(!r.ok)throw new Error(await fbErr(r));
   await idbSet("banco",{v,json:j});return d.q.length}
@@ -1926,13 +1944,14 @@ function accBorrarCuenta(){const s=sheet('<h4>Borrar mi cuenta</h4><p class="not
   let h='<div class="sec-t">Tu cuenta</div><p class="note">'+esc(ACC.nombre)+' · '+esc(ACC.email)+'. Es la misma cuenta que en Duelo de Preguntas.</p>'+
     '<p class="note"><a href="/privacidad" target="_blank" rel="noopener">Política de privacidad</a></p>'+
     (ACC.admin?'':'<div class="rowbtns"><button class="tbtn danger" id="delAcc">Borrar mi cuenta</button></div>');
-  if(ACC.admin)h+='<div class="sec-t">Banco de preguntas</div><p class="note">'+BANK.length+' preguntas en Firebase. Para cambiarlo, sube un archivo banco-oposinator.json: llegará a todos la próxima vez que abran la app.</p>'+
-    '<div class="field"><input type="file" id="bkFile" accept=".json,application/json"></div><div class="rowbtns"><button class="fbtn" id="bkUp">Subir banco</button></div><p class="note" id="bkMsg"></p>';
+  if(ACC.admin)h+='<div class="sec-t">Banco de preguntas</div><p class="note">'+BANK.length+' preguntas en Firebase. Para cambiarlo, sube un archivo banco-oposinator.json: llegará a todos la próxima vez que abran la app. Para añadir un test sin tocar el resto, sube su archivo (por ejemplo, test-43.json).</p>'+
+    '<div class="field"><input type="file" id="bkFile" accept=".json,application/json"></div><div class="rowbtns"><button class="fbtn" id="bkUp">Subir archivo</button></div><p class="note" id="bkMsg"></p>';
   b.insertAdjacentHTML("beforeend",h);
   if($("#delAcc"))$("#delAcc").onclick=accBorrarCuenta;
-  if($("#bkUp"))$("#bkUp").onclick=()=>{const f=$("#bkFile").files[0];if(!f){$("#bkMsg").textContent="Elige antes el archivo.";return}
-    confirmBox("¿Sustituir el banco de preguntas de todos los usuarios por este archivo?","Subir",async()=>{$("#bkMsg").textContent="Subiendo… puede tardar un minuto.";
-      try{const n=await subirBanco(f);$("#bkMsg").textContent="Listo: "+n+" preguntas. Recarga la app para verlas."}catch(e){$("#bkMsg").textContent="No se pudo subir: "+e.message}})}}}
+  if($("#bkUp"))$("#bkUp").onclick=async()=>{const f=$("#bkFile").files[0];if(!f){$("#bkMsg").textContent="Elige antes el archivo.";return}
+    const esT=/"formato"\s*:\s*"test-mazos-1"/.test(await f.slice(0,300).text());
+    confirmBox(esT?"¿Añadir este test para todos los usuarios? El resto de preguntas no cambia.":"¿Sustituir el banco de preguntas de todos los usuarios por este archivo?",esT?"Añadir":"Subir",async()=>{$("#bkMsg").textContent="Subiendo… puede tardar un minuto.";
+      try{const n=await subirBanco(f);$("#bkMsg").textContent=esT?"Listo: test añadido. Recarga la app para verlo.":"Listo: "+n+" preguntas. Recarga la app para verlas."}catch(e){$("#bkMsg").textContent="No se pudo subir: "+e.message}})}}}
 
 /* ---------- arranque ---------- */
 async function start(){

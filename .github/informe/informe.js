@@ -38,6 +38,7 @@ async function banco() {
   for (const q of tag("qdata")) { const n = parseInt(q.tema, 10); total[n] = (total[n] || 0) + 1; texto[q.id] = q.q; }
   for (const T of tag("edata")) { const n = +T.tema; if (!nombres[n] && T.nombre) nombres[n] = T.nombre;
     T.pags.forEach(pg => pg.qs.forEach((q, i) => { total[n] = (total[n] || 0) + 1; texto["e" + n + "p" + pg.p + "q" + i] = q.q; })); }
+  for (const T of BK.x || []) for (const q of T.qs) texto[q.id] = q.q; // test fijos: solo cuentan cuando se han respondido
   return { total, texto, nombres };
 }
 
@@ -68,7 +69,7 @@ function informeAdmin(B, srs, revlog, hoy) {
   const T = n => temas[n] || (temas[n] = { tema: n, nombre: B.nombres[n] || "Tema " + n, total: B.total[n] || 0, vistas: 0, atrasadas: 0, lapsos: 0, r30: 0, ok30: 0, rep30: 0, repOk30: 0, ultimo: null });
   for (const n of Object.keys(B.total)) T(+n);
   for (const [did, cards] of Object.entries(ST)) { const n = num(did); if (isNaN(n)) continue; const t = T(n);
-    for (const s of Object.values(cards)) { if (!s || !s.ty || s.ty === "new") continue; t.vistas++; t.lapsos += s.lap || 0;
+    for (const [id, s] of Object.entries(cards)) { if (!s || !s.ty || s.ty === "new") continue; if (/^x\d+q/.test(id)) t.total++; t.vistas++; t.lapsos += s.lap || 0;
       if (s.ty === "review" ? s.due <= hoy : s.due < dayTs(hoy + 1)) t.atrasadas++; } }
   for (const [ds, es] of Object.entries(LOG)) { const d = strDay(ds);
     for (const x of es) { const n = num(x.d); if (isNaN(n)) continue; const t = T(n); if (!t.ultimo || x.t > t.ultimo) t.ultimo = x.t;
