@@ -1902,11 +1902,30 @@ async function cargarBanco(){if(!idb)idb=await idbOpen();let cache=null;try{cach
         if(v&&(!cache||cache.v!==v)){const rp=await bancoFetch("/preguntas");if(rp.ok){const j=await rp.json();if(typeof j==="string"&&bancoAplicar(JSON.parse(j))){await idbSet("banco",{v,json:j});return true}}}}}
     catch(e){}}
   if(cache&&cache.json){try{return bancoAplicar(JSON.parse(cache.json))}catch(e){}}return false}
+// Un archivo de correcciones cambia solo las preguntas que nombra: por id o, en las de Estudio, por su texto anterior.
+// Las que no se encuentran (borradas o reescritas) no se tocan y se enseñan al terminar.
+let CORR=null;
+function corregirBanco(act,lista){const n=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  const r={hechas:0,ya:0,falta:[],tuyas:0},porId={},est=[];act.q.forEach(q=>porId[q.id]=q);
+  (act.e||[]).forEach(T=>T.pags.forEach(pg=>pg.qs.forEach((q,i)=>est.push({id:"e"+T.tema+"p"+pg.p+"q"+i,tema:String(T.tema),q}))));
+  lista.forEach(c=>{let q=porId[c.id],id=c.id;
+    if(!q){const del=est.filter(z=>z.tema===String(c.tema)),a=c.antes||{};
+      const z=del.find(z=>n(z.q.q)===n(c.q)&&n(z.q.opts[z.q.a])===n(c.opts[c.a]))||del.find(z=>n(z.q.q)===n(a.q))||del.find(z=>z.id===c.id&&n(z.q.opts[z.q.a])===n(a.ok));if(z){q=z.q;id=z.id}}
+    if(!q){r.falta.push(c.q);return}
+    if(q.q===c.q&&q.a===c.a&&q.exp===c.exp&&q.opts.join("|")===c.opts.join("|")){r.ya++;return}
+    q.q=c.q;q.opts=c.opts;q.a=c.a;q.exp=c.exp||"";delete q.warn;r.hechas++;
+    if(CARDS[id]&&CUSTOM[CARDS[id].did]?.edits?.[id])r.tuyas++});return r}
+function corrTexto(){const r=CORR;return(r.hechas?"Listo: "+r.hechas+" preguntas corregidas. Recarga la app para verlas.":"No había nada que cambiar.")+(r.ya?" "+r.ya+" ya estaban al día.":"")+
+  (r.tuyas?" En "+r.tuyas+" tienes una edición tuya: tú seguirás viendo tu versión.":"")+(r.falta.length?" No se han encontrado "+r.falta.length+" (borradas o ya reescritas): "+r.falta.map(t=>"«"+t+"»").join(" · "):"")}
 async function subirBanco(file){const txt=await file.text();let d;try{d=JSON.parse(txt)}catch(e){throw new Error("el archivo no es un JSON válido")}
   // Un archivo de test (test-43.json) se añade al banco actual; un banco completo conserva los test ya subidos.
   const esTest=d&&d.formato==="test-mazos-1";
   if(esTest&&!(Array.isArray(d.tests)&&d.tests.length&&d.tests.every(T=>Number.isInteger(T.n)&&Array.isArray(T.qs)&&T.qs.length&&T.qs.every(q=>q.id&&q.tema&&q.q&&Array.isArray(q.opts)&&q.opts.length===3&&[0,1,2].includes(q.a)))))throw new Error("el archivo del test no tiene el formato correcto");
+  const esCorr=d&&d.formato==="correcciones-mazos-1";
+  if(esCorr&&!(Array.isArray(d.correcciones)&&d.correcciones.length&&d.correcciones.every(c=>c.id&&c.q&&Array.isArray(c.opts)&&c.opts.length===3&&[0,1,2].includes(c.a))))throw new Error("el archivo de correcciones no tiene el formato correcto");
   const ra=await bancoFetch("/preguntas");if(!ra.ok)throw new Error(await fbErr(ra));const ja=await ra.json(),act=typeof ja==="string"?JSON.parse(ja):null;
+  if(esCorr){if(!act||!Array.isArray(act.q)||!act.q.length)throw new Error("primero hay que subir el banco de preguntas");
+    CORR=corregirBanco(act,d.correcciones);if(!CORR.hechas)return 0;d={q:act.q,e:act.e,x:act.x}}
   if(esTest){if(!act||!Array.isArray(act.q)||!act.q.length)throw new Error("primero hay que subir el banco de preguntas");
     const ns=new Set(d.tests.map(T=>T.n));d={q:act.q,e:act.e,x:(act.x||[]).filter(T=>!ns.has(T.n)).concat(d.tests)}}
   if(Array.isArray(d))d={q:d,e:[]};if(d&&!d.x&&act&&act.x)d.x=act.x;if(!d||!Array.isArray(d.q)||!d.q.length||!d.q[0].q||!Array.isArray(d.q[0].opts))throw new Error("el archivo no tiene el formato del banco");
@@ -1944,14 +1963,15 @@ function accBorrarCuenta(){const s=sheet('<h4>Borrar mi cuenta</h4><p class="not
   let h='<div class="sec-t">Tu cuenta</div><p class="note">'+esc(ACC.nombre)+' · '+esc(ACC.email)+'. Es la misma cuenta que en Duelo de Preguntas.</p>'+
     '<p class="note"><a href="/privacidad" target="_blank" rel="noopener">Política de privacidad</a></p>'+
     (ACC.admin?'':'<div class="rowbtns"><button class="tbtn danger" id="delAcc">Borrar mi cuenta</button></div>');
-  if(ACC.admin)h+='<div class="sec-t">Banco de preguntas</div><p class="note">'+BANK.length+' preguntas en Firebase. Para cambiarlo, sube un archivo banco-oposinator.json: llegará a todos la próxima vez que abran la app. Para añadir un test sin tocar el resto, sube su archivo (por ejemplo, test-43.json).</p>'+
+  if(ACC.admin)h+='<div class="sec-t">Banco de preguntas</div><p class="note">'+BANK.length+' preguntas en Firebase. Para cambiarlo, sube un archivo banco-oposinator.json: llegará a todos la próxima vez que abran la app. Para añadir un test sin tocar el resto, sube su archivo (por ejemplo, test-43.json). Un archivo de correcciones cambia solo las preguntas que trae.</p>'+
     '<div class="field"><input type="file" id="bkFile" accept=".json,application/json"></div><div class="rowbtns"><button class="fbtn" id="bkUp">Subir archivo</button></div><p class="note" id="bkMsg"></p>';
   b.insertAdjacentHTML("beforeend",h);
   if($("#delAcc"))$("#delAcc").onclick=accBorrarCuenta;
   if($("#bkUp"))$("#bkUp").onclick=async()=>{const f=$("#bkFile").files[0];if(!f){$("#bkMsg").textContent="Elige antes el archivo.";return}
     const esT=/"formato"\s*:\s*"test-mazos-1"/.test(await f.slice(0,300).text());
-    confirmBox(esT?"¿Añadir este test para todos los usuarios? El resto de preguntas no cambia.":"¿Sustituir el banco de preguntas de todos los usuarios por este archivo?",esT?"Añadir":"Subir",async()=>{$("#bkMsg").textContent="Subiendo… puede tardar un minuto.";
-      try{const n=await subirBanco(f);$("#bkMsg").textContent=esT?"Listo: test añadido. Recarga la app para verlo.":"Listo: "+n+" preguntas. Recarga la app para verlas."}catch(e){$("#bkMsg").textContent="No se pudo subir: "+e.message}})}}}
+    const esC=/"formato"\s*:\s*"correcciones-mazos-1"/.test(await f.slice(0,300).text());
+    confirmBox(esC?"¿Aplicar estas correcciones al banco de todos los usuarios? Solo cambian las preguntas del archivo.":esT?"¿Añadir este test para todos los usuarios? El resto de preguntas no cambia.":"¿Sustituir el banco de preguntas de todos los usuarios por este archivo?",esC?"Corregir":esT?"Añadir":"Subir",async()=>{$("#bkMsg").textContent="Subiendo… puede tardar un minuto.";
+      try{const n=await subirBanco(f);$("#bkMsg").textContent=esC?corrTexto():esT?"Listo: test añadido. Recarga la app para verlo.":"Listo: "+n+" preguntas. Recarga la app para verlas."}catch(e){$("#bkMsg").textContent="No se pudo subir: "+e.message}})}}}
 
 /* ---------- arranque ---------- */
 async function start(){
