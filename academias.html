@@ -595,8 +595,9 @@
     <div class="progress-track"><div class="progress-fill" id="fill" style="width:0"></div></div>
   </header>
   <main class="card" id="card"><p id="load">Cargando preguntas…</p></main>
-  <footer>Teclado: 1, 2 y 3 para responder, espacio para seguir, ← → para moverte. El progreso se guarda en este dispositivo, por separado para cada academia y tema, y no cuenta en tus mazos.
-    <div><button class="link" data-act="copy">Copiar progreso</button><button class="link" data-act="paste">Pegar progreso</button></div><div id="prog"></div><div id="reset"></div><div><button class="link" data-act="file">Cambiar el archivo de preguntas</button></div></footer>
+  <footer>Teclado: 1, 2 y 3 para responder, espacio para seguir, ← → para moverte. El progreso se guarda por separado para cada academia y tema, se sincroniza entre tus dispositivos y no cuenta en tus mazos.
+    <div id="sinc" role="status"></div>
+    <div><button class="link" data-act="paste">Pegar progreso del artefacto</button></div><div id="prog"></div><div id="reset"></div><div><button class="link" data-act="file">Cambiar el archivo de preguntas</button></div></footer>
 </div>
 <script>
 {
@@ -624,8 +625,8 @@ function load(fresh){
     const keep=old.order.filter(i=>set.has(i)),had=new Set(keep),cur=old.order[old.view];
     const order=keep.concat(shuffle(ids.filter(i=>!had.has(i))));
     const at=order.indexOf(cur);
-    S={order,ans:old.ans||{},view:at>=0?at:Math.min(old.view||0,keep.length)};
-  }else S={order:shuffle(ids),view:0,ans:{}};
+    S={order,ans:old.ans||{},view:at>=0?at:Math.min(old.view||0,keep.length),r:old.r||0,m:old.m||0};
+  }else S={order:shuffle(ids),view:0,ans:{},r:fresh?Date.now():0,m:fresh?Date.now():0};if(fresh)toca();
   menus();render();save();
 }
 function menus(){
@@ -669,11 +670,11 @@ function render(){
   ${nav()}<div class="actions-row"><button class="ghost-btn" data-act="again">Reiniciar este test</button></div>`;
   document.addEventListener('mousemove',()=>$('opts')?.classList.remove('no-hover'),{once:true});
 }
-function go(d){const v=S.view+d;if(v<0||v>S.order.length)return;S.view=v;render();save()}
+function go(d){const v=S.view+d;if(v<0||v>S.order.length)return;S.view=v;toca();render();save()}
 function answer(i){
   const q=byId[S.order[S.view]];if(!q)return;
   if(q.id in S.ans)return go(1);
-  S.ans[q.id]=i;i===q.a?wrong.delete(q.id):wrong.add(q.id);
+  S.ans[q.id]=i;i===q.a?wrong.delete(q.id):wrong.add(q.id);W[q.id]=(i===q.a?-1:1)*Date.now();put('/w',W);ensucia('w');toca();
   render();if(top!=='bad')menus();save();
 }
 // Progreso en texto, para pasarlo a otro navegador: por cada test, las preguntas contestadas y la opción marcada
@@ -697,7 +698,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(d.s){src=d.s;load()}else if(d.t)pick(d.t);else if(d.o)answer(+d.o);else if(d.go)go(+d.go);
   else if(d.act==='again')load(true);else if(d.act==='copy')copiar();else if(d.act==='paste')pegar();else if(d.act==='import')importar();else if(d.act==='file')pedirArchivo();else if(d.act==='upload')subir(b);else if(d.act==='reload')location.reload();else if(d.act==='ask')resetUi(true);else if(d.act==='nowipe')resetUi();
-  else if(d.act==='wipe'){try{Object.keys(localStorage).filter(k=>k.startsWith(KEY)).forEach(k=>localStorage.removeItem(k))}catch{}wrong.clear();src='aj';top='all';resetUi();load(true)}
+  else if(d.act==='wipe'){try{Object.keys(localStorage).filter(k=>k.startsWith(KEY)).forEach(k=>localStorage.removeItem(k))}catch{}wrong.clear();W={};P={seen:{},dirty:{_wipe:1},wipe:Date.now()};put('/sync',P);src='aj';top='all';resetUi();load()}
 });
 document.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||!Q.length||!$('opts')&&!$('card').querySelector('.done-panel')||/^(TEXTAREA|INPUT)$/.test(e.target.tagName))return;
@@ -721,14 +722,84 @@ function importar(){
     const a=m[1]==='all'?'aj':m[1],bit=SRC.find(x=>x[0]===a)[2],kk='/'+a+'/'+m[2],old=get(kk,null)||{order:[],ans:{},view:0};
     const l=d.tests[k].filter(x=>Array.isArray(x)&&byId[x[0]]&&byId[x[0]].s&bit&&[0,1,2].includes(x[1])&&!(x[0] in old.ans));
     if(!l.length)continue;
-    const ans={...old.ans};l.forEach(([i,o])=>ans[i]=o);n+=l.length;
+    ensucia(a+'_'+m[2]);const ans={...old.ans};l.forEach(([i,o])=>ans[i]=o);n+=l.length;
     const hechas=[...new Set([...old.order.filter(i=>i in old.ans),...l.map(x=>x[0])])],h=new Set(hechas);
     const order=hechas.concat(old.order.filter(i=>!h.has(i)));
-    put(kk,{order,ans,view:hechas.length});
+    put(kk,{order,ans,view:hechas.length,r:old.r||0,m:Date.now()});
   }
-  d.falladas.forEach(i=>byId[i]&&wrong.add(i));put('/wrong',[...wrong]);
+  d.falladas.forEach(i=>{if(byId[i]&&!(i in W)){wrong.add(i);W[i]=Date.now()}});put('/w',W);ensucia('w');put('/wrong',[...wrong]);
   if(top==='bad')top='all';load();$('prog').innerHTML=`<p role="status">${n?'Hecho: '+n.toLocaleString('es-ES')+' respuestas añadidas.':'No había respuestas nuevas de Acrapol o Jurispol.'}</p>`;
 }
+
+/* ---------- sincronización del progreso entre dispositivos ----------
+   En Firebase, academias/progreso: t/<academia>_<tema> (un texto JSON por test), w (falladas) e idx (marca de la última subida de cada uno).
+   Se baja solo lo que ha cambiado. Las respuestas de dos dispositivos se juntan; si uno reinicia el test (r), manda el reinicio más nuevo.
+   W guarda cuándo se falló (+) o se acertó (-) cada pregunta, para que una acertada no vuelva a salir como fallada. */
+let P={seen:{},dirty:{},wipe:0},W={},tSinc=0,ocupado=false,otra=false;
+const aClave=k=>'/'+k.replace('_','/');
+function ensucia(k){P.dirty[k]=1;put('/sync',P);clearTimeout(tSinc);tSinc=setTimeout(sinc,2500)}
+function toca(){if(top==='bad')return;S.m=Date.now();ensucia(src+'_'+top)}
+const falladas=()=>wrong=new Set(Object.keys(W).filter(i=>W[i]>0&&byId[i]));
+function cargaSinc(){
+  const g=get('/sync',null);W=get('/w',null)||Object.fromEntries(get('/wrong',[]).map(i=>[i,1]));falladas();
+  if(g){P={seen:{},dirty:{},wipe:0,...g};return}
+  // Primera vez: se sube lo que ya hubiera en este dispositivo
+  for(const [a] of SRC)for(const t of ['all',...BLK.map(b=>b[0]),...Object.keys(TIT)]){const v=get('/'+a+'/'+t,null);if(v&&v.ans&&Object.keys(v.ans).length)P.dirty[a+'_'+t]=1}
+  if(Object.keys(W).length)P.dirty.w=1;put('/sync',P);
+}
+// Junta dos versiones de un test. «falta» indica que lo de aquí tiene algo que no está en Firebase.
+function junta(l,r){
+  if(!l)return{v:r,falta:false};
+  if((l.r||0)!==(r.r||0))return(l.r||0)>(r.r||0)?{v:l,falta:true}:{v:r,falta:false};
+  const [g,o]=(l.m||0)>(r.m||0)?[l,r]:[r,l],ans={...o.ans,...g.ans},extra=(o.order||[]).filter(i=>i in o.ans&&!(i in g.ans));
+  let order=g.order,view=g.view;
+  if(extra.length){const cur=g.order[g.view],ex=new Set(extra),h=g.order.filter(i=>i in g.ans);order=[...h,...extra,...g.order.filter(i=>!(i in g.ans)&&!ex.has(i))];
+    const at=order.indexOf(cur);view=cur===undefined||ex.has(cur)?h.length+extra.length:at}
+  return{v:{order,ans,view,r:g.r||0,m:g.m||0},falta:g===l&&(l.m||0)>(r.m||0)||Object.keys(ans).length>Object.keys(r.ans).length};
+}
+const estado=t=>$('sinc').textContent=t;
+async function sinc(){
+  clearTimeout(tSinc);if(!Q.length)return;if(ocupado){otra=true;return}
+  if(!navigator.onLine)return estado('Sin conexión: el progreso se subirá al volver.');
+  ocupado=true;let env=[];
+  const lee=async p=>{const r=await db('/progreso'+p);if(!r.ok)throw Error('HTTP '+r.status);return r.d};
+  try{
+    const idx=await lee('/idx')||{};let pinta=false;
+    if((idx._wipe||0)>P.wipe){
+      const z=idx._wipe;
+      for(const [a] of SRC)for(const t of ['all',...BLK.map(b=>b[0]),...Object.keys(TIT)]){const k='/'+a+'/'+t,v=get(k,null);if(v&&(v.m||0)<z){try{localStorage.removeItem(KEY+k)}catch{}delete P.dirty[a+'_'+t]}}
+      for(const i in W)if(Math.abs(W[i])<z)delete W[i];
+      if((S.m||0)<z)S={order:S.order,view:0,ans:{},r:0,m:0};
+      P.wipe=z;P.seen={};delete P.dirty._wipe;falladas();put('/w',W);pinta=true;
+    }
+    if(!P.dirty._wipe)for(const k of Object.keys(idx)){
+      if(k==='_wipe'||idx[k]===P.seen[k])continue;
+      const txt=await lee(k==='w'?'/w':'/t/'+k);if(typeof txt!=='string')continue;const r=JSON.parse(txt);
+      if(k==='w'){
+        for(const i in r)if(Math.abs(r[i])>Math.abs(W[i]||0))W[i]=r[i];
+        if(Object.keys(W).some(i=>W[i]!==r[i]))P.dirty.w=1;falladas();put('/w',W);put('/wrong',[...wrong]);if(top!=='bad')pinta=true;
+      }else{
+        const aqui=k===src+'_'+top,j=junta(aqui?S:get(aClave(k),null),r);if(j.falta)P.dirty[k]=1;put(aClave(k),j.v);
+        if(aqui&&j.v!==S){S=j.v;pinta=true}
+      }
+      P.seen[k]=idx[k];
+    }
+    put('/sync',P);
+    if(pinta){if(top!=='bad'){put(skey(),S);load()}else menus()}
+    env=Object.keys(P.dirty);
+    if(env.length){
+      const v=Date.now(),b={};P.dirty={};
+      if(env.includes('_wipe')){b.t=null;b.w=null;b.idx={_wipe:P.wipe};const r=await db('/progreso',{method:'PATCH',body:JSON.stringify(b)});if(!r.ok)throw Error('HTTP '+r.status);P.seen={};env=env.filter(k=>k!=='_wipe')}
+      const c={},van=[];env.forEach(k=>{const x=k==='w'?W:k===src+'_'+top?S:get(aClave(k),null);if(x){c[(k==='w'?'':'t/')+k]=JSON.stringify(x);c['idx/'+k]=v;van.push(k)}});
+      if(van.length){const r=await db('/progreso',{method:'PATCH',body:JSON.stringify(c)});if(!r.ok)throw Error('HTTP '+r.status);van.forEach(k=>P.seen[k]=v)}
+      env=[];put('/sync',P);
+    }
+    estado('Progreso sincronizado.');
+  }catch(e){env.forEach(k=>P.dirty[k]=1);put('/sync',P);estado('No se ha podido sincronizar. Se volverá a intentar.')}
+  finally{ocupado=false;if(otra){otra=false;tSinc=setTimeout(sinc,500)}}
+}
+document.addEventListener('visibilitychange',()=>{sinc()});
+addEventListener('online',()=>sinc());
 
 /* ---------- sesión y preguntas: la misma cuenta de Oposinator; solo el administrador puede leerlas (reglas de Firebase) ---------- */
 const FB_KEY="AIzaSyAfWfKxG5Oz1om4bbtXgAze_n9ZNaFHOmU",CUE_KEY="mazosOposicion.cuenta",ADMIN=["diegojdevesa@gmail.com"];
@@ -762,7 +833,7 @@ async function subir(b){
 function empezar(j){
   const D=JSON.parse(j);if(!valido(D))throw Error("datos");
   Q=D.map(([id,t,s,q,a,b,c,k,e,ac,r,w,x,h])=>({id,t,s,q,o:[a,b,c],a:k,e,ac,r,w,x,h}));byId={};Q.forEach(q=>byId[q.id]=q);
-  const st=get('',{});wrong=new Set(get('/wrong',[]).filter(i=>byId[i]));
+  const st=get('',{});cargaSinc();
   if(SRC.some(s=>s[0]===st.src&&Q.some(q=>q.s&s[2])))src=st.src;
   if(st.top&&(['all','bad'].includes(st.top)||BLK.some(b=>b[0]===st.top)||TIT[st.top]))top=st.top;
   $('panel').open=st.open??innerWidth>=700;load();
@@ -773,13 +844,14 @@ function empezar(j){
   const c=await idbDo("readonly",s=>s.get("banco"));let lista=false;
   // Con copia guardada se empieza al momento, también sin conexión. Solo se descarga si hay una versión nueva.
   if(c&&c.j)try{empezar(c.j);lista=true}catch{}
-  if(!navigator.onLine&&lista)return;
+  if(!navigator.onLine&&lista)return sinc();
+  if(lista)sinc();
   try{
     const r=await db("/version");if(!r.ok)throw Error(r.status===401||r.status===403?"Firebase no da permiso a esta cuenta":"Firebase ha respondido "+r.status);
     if(!r.d){if(!lista)pedirArchivo();return}
     if(lista&&c.v===r.d)return;
     const p=await db("/preguntas");if(!p.ok||typeof p.d!=="string")throw Error("no se han podido descargar las preguntas");
-    empezar(p.d);await idbDo("readwrite",s=>s.put({v:r.d,j:p.d},"banco"));
+    empezar(p.d);await idbDo("readwrite",s=>s.put({v:r.d,j:p.d},"banco"));sinc();
   }catch(e){if(!lista)aviso('<p><b>No se han podido cargar las preguntas</b></p><p>'+esc(e.name==="AbortError"||e instanceof TypeError?'Necesitas conexión la primera vez. Después funciona sin ella.':'Motivo: '+e.message+'.')+'</p><button class="next-btn" data-act="reload">Reintentar</button>')}
 })();
 }
