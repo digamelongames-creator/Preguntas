@@ -466,6 +466,7 @@ table.plan{width:100%;border-collapse:collapse;font-size:13.5px}
   <div class="drhead"><b>Mazos Oposición</b><span>Policía Nacional · repaso espaciado</span><span id="accName" class="accname"></span></div>
   <button class="dritem" data-go="decks"><svg viewBox="0 0 24 24"><path d="M4 6H2v14a2 2 0 0 0 2 2h14v-2H4zm16-4H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm0 14H8V4h12z"/></svg>Mazos</button>
   <button class="dritem" id="voiceDr"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg>Estudiar por voz</button>
+  <button class="dritem" id="academiasDr" hidden><svg viewBox="0 0 24 24"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17zM12 3 1 9l11 6 9-4.91V17h2V9z"/></svg>Test por academia</button>
   <button class="dritem" data-go="marks"><svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>Marcadas</button>
   <button class="dritem" data-go="todo"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-9 14-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8z"/></svg>Tareas</button>
   <button class="dritem" data-go="stats"><svg viewBox="0 0 24 24"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z"/></svg>Estadísticas</button>
@@ -600,7 +601,9 @@ async function pushRemote(){if(accFriend())return;if(!SYNC.url||!pending.size||p
   finally{pushing=false}}
 async function pullRemote(){if(accFriend())return false;if(!SYNC.url)return false;if(!navigator.onLine){setSync("sin conexión");return false}
   setSync("sincronizando…");
-  try{const r=await fetch(await fbA(fbBase()+".json"));if(!r.ok)throw new Error(await fbErr(r));lastSyncErr="";const data=await r.json()||{};let changed=false;const seen=new Set();
+  // Solo las colecciones del progreso: en mazosOposicion también están las cuentas y las preguntas de academias, que pesan mucho.
+  try{const q=(await fbA("")),data={};await Promise.all(["config","srs","revlog","custom","resumen","marcas","tests","refuerzo"].map(async c=>{const r=await fetch(fbBase()+"/"+c+".json"+q);if(!r.ok)throw new Error(await fbErr(r));const j=await r.json();if(j)data[c]=j}));
+    lastSyncErr="";let changed=false;const seen=new Set();
     for(const col of Object.keys(data))for(const id of Object.keys(data[col]||{})){const p=col+"/"+id,rem=data[col][id];seen.add(p);if(!rem||typeof rem.json!=="string")continue;
       let v;try{v=JSON.parse(rem.json)}catch(e){continue}const rts=rem._ts||0,lts=DOCTS[p]||0;
       if(col==="revlog"){const loc=LOG[id]||[],key=x=>x.c+"|"+x.t,have=new Set(loc.map(key)),remK=new Set((v.entries||[]).map(key));
@@ -1978,7 +1981,7 @@ async function start(){
   await accGate();
   if(!(await cargarBanco()))await bancoGate();
   if(accFriend()){BANK=BANK.filter(q=>temaOk(q.tema));ESTUDIO=ESTUDIO.filter(T=>temaOk(T.tema));accEntrada()}
-  $("#accName").textContent=ACC.nombre+(ACC.admin?" · administrador":"");$("#usersDr").hidden=!ACC.admin;$("#logoutDr").onclick=()=>{closeDrawer();accLogout()};
+  $("#accName").textContent=ACC.nombre+(ACC.admin?" · administrador":"");$("#usersDr").hidden=!ACC.admin;$("#academiasDr").hidden=!ACC.admin;$("#academiasDr").onclick=async()=>{closeDrawer();await saveLocalNow();location.href="academias.html"};$("#logoutDr").onclick=()=>{closeDrawer();accLogout()};
   const had=await loadLocal();
   if(!had&&accFriend()){applyState({});await saveLocalNow()}
   else if(!had){try{const seed=JSON.parse(document.getElementById("seed").textContent);applyState(seed);allPaths().forEach(p=>{DOCTS[p]=DOCTS[p]||1})}catch(e){WEAK0.forEach(n=>{dcfg("t"+n).weak=true})}await saveLocalNow()}

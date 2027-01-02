@@ -10,3 +10,6 @@
 /dominios-temporales.txt
   Cache-Control: public, max-age=3600
   Access-Control-Allow-Origin: *
+/academias
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex

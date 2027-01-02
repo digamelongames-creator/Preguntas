@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Test por academia · Oposinator</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d5fae">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+  :root {
+    --bg: #f4f5f8;
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --text: #1a2130;
+    --muted: #626c7d;
+    --border: #dfe2e9;
+    --accent: #1e3a6d;
+    --accent-ink: #ffffff;
+    --accent-soft: #e7ecf6;
+    --correct: #157a3d;
+    --correct-bg: #e4f6ea;
+    --correct-border: #8fd2ab;
+    --incorrect: #b3261e;
+    --incorrect-bg: #fbe8e7;
+    --incorrect-border: #eda9a5;
+    --chip-tec: #0f6e8a;
+    --chip-tec-bg: #ddf1f7;
+    --chip-soc: #9a4a12;
+    --chip-soc-bg: #fbeadd;
+    --chip-socb: #8a5a00;
+    --chip-socb-bg: #fbf0d0;
+    --chip-4: #3f4fb0;
+    --chip-4-bg: #e7e9fa;
+    --chip-5: #5f7a1e;
+    --chip-5-bg: #eef4dc;
+    --chip-6: #55607a;
+    --chip-6-bg: #eceef3;
+    --chip-7: #2e7d5b;
+    --chip-7-bg: #e3f5ec;
+    --chip-8: #a8324a;
+    --chip-8-bg: #fbe6ea;
+    --chip-8b: #8b3f7a;
+    --chip-8b-bg: #f7e6f3;
+    --chip-11: #6b4fa0;
+    --chip-11-bg: #efe8fa;
+    --chip-12: #b06a1f;
+    --chip-12-bg: #faeddd;
+    --chip-17: #b0344a;
+    --chip-17-bg: #fbe4e9;
+    --chip-9: #1f7a6c;
+    --chip-9-bg: #e2f3f0;
+    --chip-18: #2d6ab0;
+    --chip-18-bg: #e3edfa;
+    --chip-18b: #7a5a1e;
+    --chip-18b-bg: #f7ecd7;
+    --shadow: 0 1px 2px rgba(20, 26, 40, 0.06), 0 8px 24px -12px rgba(20, 26, 40, 0.18);
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10131a;
+      --surface: #171b25;
+      --surface-raised: #1d2230;
+      --text: #e7eaf1;
+      --muted: #9aa3b5;
+      --border: #2b3244;
+      --accent: #7fa0d8;
+      --accent-ink: #0d1420;
+      --accent-soft: #212b42;
+      --correct: #6fd99a;
+      --correct-bg: #123322;
+      --correct-border: #2c6b48;
+      --incorrect: #f2948d;
+      --incorrect-bg: #3a1b1c;
+      --incorrect-border: #7a3934;
+      --chip-tec: #7fd0e8;
+      --chip-tec-bg: #0f2c35;
+      --chip-soc: #f0a877;
+      --chip-soc-bg: #3a2212;
+      --chip-socb: #f2c86a;
+      --chip-socb-bg: #3a2c0e;
+      --chip-4: #a3adf0;
+      --chip-4-bg: #1c2144;
+      --chip-5: #b8d67a;
+      --chip-5-bg: #232d10;
+      --chip-6: #b3bccf;
+      --chip-6-bg: #262b36;
+      --chip-7: #6fd3a6;
+      --chip-7-bg: #103023;
+      --chip-8: #e08a9a;
+      --chip-8-bg: #3a1620;
+      --chip-8b: #d98ecb;
+      --chip-8b-bg: #3a1a35;
+      --chip-11: #c3aeef;
+      --chip-11-bg: #2a2242;
+      --chip-12: #f0b871;
+      --chip-12-bg: #3a2914;
+      --chip-17: #f0879a;
+      --chip-17-bg: #3a1620;
+      --chip-9: #6fd9c5;
+      --chip-9-bg: #12332c;
+      --chip-18: #8db8ec;
+      --chip-18-bg: #16273e;
+      --chip-18b: #e0c084;
+      --chip-18b-bg: #3a2f14;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 28px -14px rgba(0, 0, 0, 0.6);
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #10131a;
+    --surface: #171b25;
+    --surface-raised: #1d2230;
+    --text: #e7eaf1;
+    --muted: #9aa3b5;
+    --border: #2b3244;
+    --accent: #7fa0d8;
+    --accent-ink: #0d1420;
+    --accent-soft: #212b42;
+    --correct: #6fd99a;
+    --correct-bg: #123322;
+    --correct-border: #2c6b48;
+    --incorrect: #f2948d;
+    --incorrect-bg: #3a1b1c;
+    --incorrect-border: #7a3934;
+    --chip-tec: #7fd0e8;
+    --chip-tec-bg: #0f2c35;
+    --chip-soc: #f0a877;
+    --chip-soc-bg: #3a2212;
+    --chip-socb: #f2c86a;
+    --chip-socb-bg: #3a2c0e;
+    --chip-4: #a3adf0;
+    --chip-4-bg: #1c2144;
+    --chip-5: #b8d67a;
+    --chip-5-bg: #232d10;
+    --chip-6: #b3bccf;
+    --chip-6-bg: #262b36;
+    --chip-7: #6fd3a6;
+    --chip-7-bg: #103023;
+    --chip-8: #e08a9a;
+    --chip-8-bg: #3a1620;
+    --chip-8b: #d98ecb;
+    --chip-8b-bg: #3a1a35;
+    --chip-11: #c3aeef;
+    --chip-11-bg: #2a2242;
+    --chip-12: #f0b871;
+    --chip-12-bg: #3a2914;
+    --chip-17: #f0879a;
+    --chip-17-bg: #3a1620;
+    --chip-9: #6fd9c5;
+    --chip-9-bg: #12332c;
+    --chip-18: #8db8ec;
+    --chip-18-bg: #16273e;
+    --chip-18b: #e0c084;
+    --chip-18b-bg: #3a2f14;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 28px -14px rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    padding-inline: 16px;
+    padding-block: 20px;
+    min-height: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+  .app {
+    width: 100%;
+    max-width: 700px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---------- header ---------- */
+  header {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  h1 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .score {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.92rem;
+    color: var(--muted);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .score b.ok { color: var(--correct); }
+  .score b.bad { color: var(--incorrect); }
+
+  .filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .filter-btn:hover { border-color: var(--accent); }
+
+  .filter-break { flex-basis: 100%; height: 0; }
+  .block-label { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--chip-soc); align-self: center; margin-right: 2px; }
+
+  .filter-btn.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  .progress-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--border);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  /* ---------- card ---------- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .meta-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .chip {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.01em;
+  }
+
+  .chip.tec { color: var(--chip-tec); background: var(--chip-tec-bg); }
+  .block-label.tec { color: var(--chip-tec); }
+  .chip.soc { color: var(--chip-soc); background: var(--chip-soc-bg); }
+  .chip.socb { color: var(--chip-socb); background: var(--chip-socb-bg); }
+  .block-label.socb { color: var(--chip-socb); }
+  .chip.t4 { color: var(--chip-4); background: var(--chip-4-bg); }
+  .chip.t5 { color: var(--chip-5); background: var(--chip-5-bg); }
+  .chip.t6 { color: var(--chip-6); background: var(--chip-6-bg); }
+  .chip.t7 { color: var(--chip-7); background: var(--chip-7-bg); }
+  .chip.t8 { color: var(--chip-8); background: var(--chip-8-bg); }
+  .chip.t8b { color: var(--chip-8b); background: var(--chip-8b-bg); }
+  .chip.t11 { color: var(--chip-11); background: var(--chip-11-bg); }
+  .chip.t12 { color: var(--chip-12); background: var(--chip-12-bg); }
+  .chip.t17 { color: var(--chip-17); background: var(--chip-17-bg); }
+  .chip.t9 { color: var(--chip-9); background: var(--chip-9-bg); }
+  .chip.t18 { color: var(--chip-18); background: var(--chip-18-bg); }
+  .chip.t18b { color: var(--chip-18b); background: var(--chip-18b-bg); }
+
+  .qnum {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .qtext {
+    font-size: 1.22rem;
+    line-height: 1.55;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    text-align: left;
+    width: 100%;
+    padding: 15px 16px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-raised);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 1.08rem;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background 0.12s ease, transform 0.08s ease;
+  }
+
+  .option:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .option:active:not(:disabled) { transform: scale(0.995); }
+
+  /* Prevents a "phantom hover" (looks like a pre-selected blue option) when a new
+     question renders under a stationary mouse cursor: the browser re-evaluates
+     :hover against the new element at the same screen position even though the
+     user didn't move the mouse. Disabled until a real mousemove occurs. */
+  .options.no-hover .option:hover:not(:disabled) {
+    border-color: var(--border);
+    background: var(--surface-raised);
+  }
+
+  .option:disabled { cursor: default; }
+
+  .option .letter {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-weight: 600;
+    font-size: 0.92rem;
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .option.correct {
+    border-color: var(--correct-border);
+    background: var(--correct-bg);
+  }
+  .option.correct .letter {
+    border-color: var(--correct);
+    background: var(--correct);
+    color: var(--correct-bg);
+  }
+  .option.correct .label { color: var(--correct); font-weight: 600; }
+
+  .option.incorrect {
+    border-color: var(--incorrect-border);
+    background: var(--incorrect-bg);
+  }
+  .option.incorrect .letter {
+    border-color: var(--incorrect);
+    background: var(--incorrect);
+    color: var(--incorrect-bg);
+  }
+  .option.incorrect .label { color: var(--incorrect); font-weight: 600; }
+
+  .option.dim { opacity: 0.55; }
+  .option.correct:hover:not(:disabled) { border-color: var(--correct-border); background: var(--correct-bg); }
+  .option.incorrect:hover:not(:disabled) { border-color: var(--incorrect-border); background: var(--incorrect-bg); }
+
+  .feedback {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 20px;
+  }
+
+  .feedback-text {
+    font-size: 0.98rem;
+    font-weight: 600;
+  }
+  .feedback-text.ok { color: var(--correct); }
+  .feedback-text.bad { color: var(--incorrect); }
+
+  .explain {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.97rem;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .explain-title {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .explain-warn {
+    display: block;
+    margin-top: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--incorrect);
+  }
+
+  .next-btn {
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 12px 22px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-ink);
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+  .next-btn:hover { opacity: 0.88; }
+
+  .actions-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ghost-btn {
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px 4px;
+  }
+  .ghost-btn:hover { color: var(--text); }
+
+  .nav-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .nav-arrow {
+    width: 46px;
+    height: 46px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-raised);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: border-color 0.12s ease, background 0.12s ease;
+  }
+  .nav-arrow:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .nav-arrow:disabled { opacity: 0.35; cursor: default; }
+
+  .done-panel {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 0 4px;
+  }
+
+  .done-big {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 2.6rem;
+    font-weight: 600;
+  }
+
+  .done-sub {
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  footer {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    padding-block: 4px 2px;
+  }
+
+  .empty-panel {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 24px 4px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 420px) {
+    .card { padding: 18px; border-radius: 14px; }
+    .qtext { font-size: 1.12rem; }
+  }
+
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px}
+  .src{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .src button{font:600 .92rem/1.25 inherit;font-family:inherit;min-height:52px;padding:6px 8px;border-radius:11px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+  .src button small{display:block;font-weight:500;font-size:.82rem;color:var(--muted)}
+  .src button.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .src button.active small{color:inherit;opacity:.85}
+  .src button:disabled{opacity:.5;cursor:default}
+  summary{cursor:pointer;font-weight:600;min-height:32px;line-height:32px}
+  .grp{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
+  .grp .block-label{flex-basis:100%;text-transform:none;letter-spacing:0;font-size:.88rem;color:var(--muted)}
+  .grp .filter-btn{min-height:38px;min-width:42px;padding:6px 10px}
+  .grp .filter-btn:disabled{opacity:.4;cursor:default}
+  .chip{color:var(--accent);background:var(--accent-soft)}
+  .chip.org{color:var(--chip-soc);background:var(--chip-soc-bg)}
+  .meta-left{flex-wrap:wrap}
+  .explain p{margin:0 0 8px}.explain p:last-child{margin:0}.explain .auto{font-size:.85rem;color:var(--muted)}
+  .explain.good{border-left-color:var(--correct)}.explain.wrong{border-left-color:var(--incorrect)}
+  .link{font:inherit;color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;padding:8px 4px}
+  button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .qtext,.option .label{overflow-wrap:anywhere}
+  .option .label{min-width:0}
+  @media(max-width:560px){.src{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  #prog textarea{width:100%;font:.8rem "IBM Plex Mono",monospace;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);padding:8px}
+  #prog p{margin:6px 0}
+  body{margin:0;padding-top:calc(14px + env(safe-area-inset-top))}
+  .back{display:inline-flex;align-items:center;min-height:40px;color:var(--accent);font-weight:600;text-decoration:none}
+  .src{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  #prog textarea{margin-bottom:6px}
+  .gate{display:flex;flex-direction:column;gap:12px;align-items:flex-start}.gate p{margin:0;line-height:1.5}
+  .gate a{color:var(--accent)}
+</style></head><body>
+<div class="app">
+  <header>
+    <a class="back" href="./">← Volver a Oposinator</a>
+    <div class="title-row">
+      <h1>Test por academia</h1>
+      <div class="score"><span>✓ <b id="ok" class="ok">0</b></span><span>✕ <b id="bad" class="bad">0</b></span></div>
+    </div>
+    <div class="src" id="src" role="group" aria-label="Academia"></div>
+    <details class="panel" id="panel" open><summary id="sum">Temas</summary><div id="topics"></div></details>
+    <div class="progress-track"><div class="progress-fill" id="fill" style="width:0"></div></div>
+  </header>
+  <main class="card" id="card"><p id="load">Cargando preguntas…</p></main>
+  <footer>Teclado: 1, 2 y 3 para responder, espacio para seguir, ← → para moverte. El progreso se guarda en este dispositivo, por separado para cada academia y tema, y no cuenta en tus mazos.
+    <div><button class="link" data-act="copy">Copiar progreso</button><button class="link" data-act="paste">Pegar progreso</button></div><div id="prog"></div><div id="reset"></div><div><button class="link" data-act="file">Cambiar el archivo de preguntas</button></div></footer>
+</div>
+<script>
+{
+const TIT={"1": "Derecho", "2": "La Constitución I", "3": "La Constitución II", "4": "La Unión Europea", "5": "Administración del Estado", "6": "Funcionarios públicos", "7": "Ministerio del Interior", "8": "Dirección General de la Policía", "9": "Fuerzas y Cuerpos de Seguridad", "10": "Extranjería: régimen general y comunitario", "11": "Extranjería: infracciones y sanciones", "12": "Protección internacional", "13": "Seguridad privada", "14": "Seguridad ciudadana", "15": "Infraestructuras críticas y ciberseguridad", "16": "Derecho penal: parte general", "17": "Derecho penal: parte especial", "18": "Delitos contra el patrimonio", "19": "Atentado, desórdenes y armas", "20": "Delitos informáticos", "21": "Derecho procesal penal", "22": "Estatuto de la víctima", "23": "Igualdad y violencia de género", "24": "Seguridad Social", "25": "Prevención de riesgos laborales", "26": "Protección de datos", "27": "Derechos humanos", "28": "Globalización", "29": "Actitudes y valores sociales", "30": "Principios éticos", "31": "Inmigración", "32": "Geografía humana", "33": "Seguridad y teorías del delito", "34": "Drogas", "35": "Desarrollo sostenible", "36": "Gramática", "37": "Ortografía", "38": "Sistemas operativos", "39": "Redes informáticas", "40": "Inteligencia y OSINT", "41": "Ciberdelincuencia", "42": "Armas de fuego", "43": "Vehículos prioritarios y conducción", "44": "Seguridad en los vehículos", "45": "Permisos de conducción"};
+// Procedencia de cada pregunta: 1 Acrapol, 2 Jurispol (se suman si está en las dos)
+const SRC=[['aj','Las dos',3],['acr','Acrapol',1],['jur','Jurispol',2]];
+const BLK=[['jur','Jurídicas',1,26],['soc','Sociales',27,37],['tec','Técnico',38,45]];
+const KEY='pnAcademias_v1';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(KEY+k))??d}catch{return d}};
+const put=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let Q=[],byId={},src='aj',top='all',wrong=new Set(),S={order:[],view:0,ans:{}};
+const mask=()=>SRC.find(s=>s[0]===src)[2];
+const inTop=(q,t)=>{const b=BLK.find(b=>b[0]===t);return t==='all'||(t==='bad'?wrong.has(q.id):b?q.t>=b[2]&&q.t<=b[3]:q.t===+t)};
+const pool=t=>Q.filter(q=>q.s&mask()&&inTop(q,t));
+const name=t=>t==='all'?'Todos los temas':t==='bad'?'Falladas':BLK.find(b=>b[0]===t)?.[1]||'Tema '+t+' · '+TIT[t];
+const skey=()=>'/'+src+'/'+top;
+const save=()=>{put('',{src,top,open:$('panel').open});put('/wrong',[...wrong]);if(top!=='bad')put(skey(),S)};
+
+function load(fresh){
+  const ids=pool(top).map(q=>q.id),set=new Set(ids),old=!fresh&&top!=='bad'&&get(skey(),null);
+  if(old&&Array.isArray(old.order)){
+    const keep=old.order.filter(i=>set.has(i)),had=new Set(keep),cur=old.order[old.view];
+    const order=keep.concat(shuffle(ids.filter(i=>!had.has(i))));
+    const at=order.indexOf(cur);
+    S={order,ans:old.ans||{},view:at>=0?at:Math.min(old.view||0,keep.length)};
+  }else S={order:shuffle(ids),view:0,ans:{}};
+  menus();render();save();
+}
+function menus(){
+  $('src').innerHTML=SRC.map(([k,n,m])=>{const c=Q.filter(q=>q.s&m).length;return `<button data-s="${k}" class="${k===src?'active':''}" aria-pressed="${k===src}" ${c?'':'disabled'}>${n}<small>${c.toLocaleString('es-ES')}</small></button>`}).join('');
+  const P=pool('all'),n={};P.forEach(q=>n[q.t]=(n[q.t]||0)+1);
+  const btn=(k,l,c,ti='')=>`<button class="filter-btn ${k===top?'active':''}" data-t="${k}" aria-pressed="${k===top}" title="${esc(ti)}" aria-label="${esc((ti||l)+', '+c+' preguntas')}" ${c||k===top?'':'disabled'}>${l}</button>`;
+  $('topics').innerHTML=`<div class="grp">${btn('all','Todos ('+P.length+')',P.length)}${btn('bad','Falladas ('+pool('bad').length+')',pool('bad').length)}</div>`+
+    BLK.map(([k,l,a,b])=>{let h='',c=0;for(let t=a;t<=b;t++){c+=n[t]||0;h+=btn(String(t),t,n[t]||0,'Tema '+t+': '+TIT[t])}
+      return `<div class="grp"><span class="block-label">${l}, temas ${a} a ${b}</span>${btn(k,'Todo ('+c+')',c,'Todo '+l)}${h}</div>`}).join('');
+}
+function score(){
+  let ok=0,bad=0,done=0;S.order.forEach(i=>{if(i in S.ans){done++;S.ans[i]===byId[i].a?ok++:bad++}});
+  $('ok').textContent=ok;$('bad').textContent=bad;$('fill').style.width=(S.order.length?done/S.order.length*100:0)+'%';
+  $('sum').textContent=name(top)+' ('+S.order.length.toLocaleString('es-ES')+')';
+  return{ok,bad,done};
+}
+const nav=()=>`<div class="nav-row"><button class="nav-arrow" data-go="-1" aria-label="Pregunta anterior" ${S.view<=0?'disabled':''}>←</button><button class="nav-arrow" data-go="1" aria-label="Pregunta siguiente" ${S.view>=S.order.length?'disabled':''}>→</button></div>`;
+// Recuadro al contestar: por qué está bien o por qué está mal
+function why(q,x){
+  const ok=x===q.a,own=q.h||(q.e&&!/^(Examen oficial|Cayó|Actualizada)/.test(q.e));
+  if(!q.e&&!q.x&&!q.r&&!q.w)return '';
+  let h=`<div class="explain ${ok?'good':'wrong'}"><span class="explain-title">${own?(ok?'Por qué está bien':'Por qué está mal'):'Sobre esta pregunta'}</span>`;
+  if(own&&!ok)h+=`<p><b>Has marcado:</b> ${esc(q.o[x])}<br><b>La correcta:</b> ${esc(q.o[q.a])}</p>`;
+  if(q.e)h+=`<p>${esc(q.e)}</p>`;
+  if(q.x)h+=`<p><b>${esc(q.x[0])}:</b> ${esc(q.x[1])}</p><p class="auto">Fragmento relacionado, elegido automáticamente.</p>`;
+  if(q.w)h+=`<span class="explain-warn">${esc(q.w)}</span>`;
+  if(q.r)h+='<span class="explain-warn">Respuesta razonada por Claude: el PDF no traía plantilla. Si no te cuadra, compruébala.</span>';
+  return h+'</div>';
+}
+function render(){
+  const r=score(),N=S.order.length;
+  if(!N){$('card').innerHTML=`<div class="empty-panel"><div class="qnum">${top==='bad'?'Sin preguntas falladas':'No hay preguntas aquí'}</div><div class="done-sub">${top==='bad'?'Aquí se guardan las que falles para repasarlas.':'Elige otro tema u otra academia.'}</div><button class="next-btn" data-t="all">Ver todas</button></div>`;return}
+  if(S.view>=N){$('card').innerHTML=`<div class="done-panel"><div class="qnum">${r.done<N?'Has llegado al final':'Test completado'}</div><div class="done-big">${r.ok} / ${r.done}</div><div class="done-sub">${r.done?Math.round(r.ok/r.done*100):0} % de aciertos, ${r.bad} fallos${r.done<N?', '+(N-r.done)+' sin responder':''}</div><button class="next-btn" data-act="again">Repetir test</button></div>${nav()}`;return}
+  const q=byId[S.order[S.view]],x=S.ans[q.id],did=x!==undefined;
+  const org=(q.ac||'Academia sin identificar').split(', ').map(a=>`<span class="chip org">${esc(a)}</span>`).join('');
+  $('card').innerHTML=`<div class="card-top"><div class="meta-left"><span class="chip" title="${esc(TIT[q.t])}">Tema ${q.t}</span>${org}<span class="qnum">${S.view+1} / ${N}</span></div></div>
+  <div class="qtext">${esc(q.q)}</div>
+  <div class="options no-hover" id="opts">${q.o.map((o,i)=>`<button class="option ${did?i===q.a?'correct':i===x?'incorrect':'dim':''}" data-o="${i}"><span class="letter">${'abc'[i]}</span><span class="label">${esc(o)}</span></button>`).join('')}</div>
+  <div class="feedback" aria-live="polite">${did?`<span class="feedback-text ${x===q.a?'ok':'bad'}">${x===q.a?'✓ Correcto':'✕ Incorrecto, la correcta es la '+'abc'[q.a]+')'}</span><button class="next-btn" data-go="1">${S.view+1<N?'Siguiente →':'Ver resultado →'}</button>`:''}</div>
+  ${did?why(q,x):''}
+  ${nav()}<div class="actions-row"><button class="ghost-btn" data-act="again">Reiniciar este test</button></div>`;
+  document.addEventListener('mousemove',()=>$('opts')?.classList.remove('no-hover'),{once:true});
+}
+function go(d){const v=S.view+d;if(v<0||v>S.order.length)return;S.view=v;render();save()}
+function answer(i){
+  const q=byId[S.order[S.view]];if(!q)return;
+  if(q.id in S.ans)return go(1);
+  S.ans[q.id]=i;i===q.a?wrong.delete(q.id):wrong.add(q.id);
+  render();if(top!=='bad')menus();save();
+}
+// Progreso en texto, para pasarlo a otro navegador: por cada test, las preguntas contestadas y la opción marcada
+function exportar(){
+  const t={};try{Object.keys(localStorage).filter(k=>k.startsWith(KEY+'/')&&k!==KEY+'/wrong').forEach(k=>{
+    const v=JSON.parse(localStorage.getItem(k));if(!v||!v.ans)return;
+    const l=(v.order||[]).filter(i=>i in v.ans).map(i=>[i,v.ans[i]]);if(l.length)t[k.slice(KEY.length)]=l})}catch{}
+  return JSON.stringify({formato:'academias-progreso-1',falladas:[...wrong],tests:t});
+}
+function copiar(){
+  const txt=exportar(),n=Object.keys(JSON.parse(txt).tests).length;
+  $('prog').innerHTML=`<p id="pmsg" role="status"></p><textarea id="ptxt" readonly aria-label="Progreso para copiar" rows="3"></textarea>`;
+  const ta=$('ptxt'),msg=m=>$('pmsg').textContent=m;ta.value=txt;
+  if(!n)return msg('Aún no hay respuestas guardadas en este navegador.');
+  const man=()=>{ta.focus();ta.select();let ok=false;try{ok=document.execCommand('copy')}catch{}msg(ok?'Progreso copiado. Pégalo en el otro sitio con «Pegar progreso».':'No se ha podido copiar solo. Selecciona todo el texto del recuadro y cópialo.')};
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>msg('Progreso copiado. Pégalo en el otro sitio con «Pegar progreso».'),man);else man();
+}
+function pick(t){top=t;if(innerWidth<700)$('panel').open=false;load()}
+const resetUi=ask=>$('reset').innerHTML=ask?'¿Borrar todo el progreso? <button class="link" data-act="wipe">Sí, borrar</button><button class="link" data-act="nowipe">Cancelar</button>':'<button class="link" data-act="ask">Borrar progreso guardado</button>';
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.s){src=d.s;load()}else if(d.t)pick(d.t);else if(d.o)answer(+d.o);else if(d.go)go(+d.go);
+  else if(d.act==='again')load(true);else if(d.act==='copy')copiar();else if(d.act==='paste')pegar();else if(d.act==='import')importar();else if(d.act==='file')pedirArchivo();else if(d.act==='upload')subir(b);else if(d.act==='reload')location.reload();else if(d.act==='ask')resetUi(true);else if(d.act==='nowipe')resetUi();
+  else if(d.act==='wipe'){try{Object.keys(localStorage).filter(k=>k.startsWith(KEY)).forEach(k=>localStorage.removeItem(k))}catch{}wrong.clear();src='aj';top='all';resetUi();load(true)}
+});
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||!Q.length||!$('opts')&&!$('card').querySelector('.done-panel')||/^(TEXTAREA|INPUT)$/.test(e.target.tagName))return;
+  if(e.key==='ArrowLeft')go(-1);else if(e.key==='ArrowRight')go(1);
+  else if(e.key===' '&&S.order[S.view] in S.ans){e.preventDefault();go(1)}
+  else if('123'.includes(e.key)&&S.view<S.order.length&&!(S.order[S.view] in S.ans))answer(+e.key-1);
+});
+$('panel').addEventListener('toggle',()=>Q.length&&save());
+resetUi();
+function pegar(){
+  $('prog').innerHTML='<p id="pmsg" role="status">Pega aquí el texto que has copiado con «Copiar progreso».</p><textarea id="ptxt" aria-label="Progreso copiado" rows="3"></textarea><button class="filter-btn" data-act="import">Pasar progreso</button>';$('ptxt').focus();
+}
+function importar(){
+  let d;try{d=JSON.parse($('ptxt').value.trim())}catch{}
+  const msg=m=>$('pmsg').textContent=m;
+  if(!d||d.formato!=='academias-progreso-1'||!d.tests||!Array.isArray(d.falladas))return msg('Ese texto no es un progreso copiado. Vuelve a pulsar «Copiar progreso» y pégalo entero.');
+  save();let n=0;
+  // Lo contestado en «Todas» pasa a «Las dos». Lo que ya esté contestado aquí no se pisa.
+  for(const k of Object.keys(d.tests).sort((a,b)=>b.startsWith('/aj/')-a.startsWith('/aj/'))){
+    const m=k.match(/^\/(all|aj|acr|jur)\/(\w+)$/);if(!m||!Array.isArray(d.tests[k]))continue;
+    const a=m[1]==='all'?'aj':m[1],bit=SRC.find(x=>x[0]===a)[2],kk='/'+a+'/'+m[2],old=get(kk,null)||{order:[],ans:{},view:0};
+    const l=d.tests[k].filter(x=>Array.isArray(x)&&byId[x[0]]&&byId[x[0]].s&bit&&[0,1,2].includes(x[1])&&!(x[0] in old.ans));
+    if(!l.length)continue;
+    const ans={...old.ans};l.forEach(([i,o])=>ans[i]=o);n+=l.length;
+    const hechas=[...new Set([...old.order.filter(i=>i in old.ans),...l.map(x=>x[0])])],h=new Set(hechas);
+    const order=hechas.concat(old.order.filter(i=>!h.has(i)));
+    put(kk,{order,ans,view:hechas.length});
+  }
+  d.falladas.forEach(i=>byId[i]&&wrong.add(i));put('/wrong',[...wrong]);
+  if(top==='bad')top='all';load();$('prog').innerHTML=`<p role="status">${n?'Hecho: '+n.toLocaleString('es-ES')+' respuestas añadidas.':'No había respuestas nuevas de Acrapol o Jurispol.'}</p>`;
+}
+
+/* ---------- sesión y preguntas: la misma cuenta de Oposinator; solo el administrador puede leerlas (reglas de Firebase) ---------- */
+const FB_KEY="AIzaSyAfWfKxG5Oz1om4bbtXgAze_n9ZNaFHOmU",CUE_KEY="mazosOposicion.cuenta",ADMIN=["diegojdevesa@gmail.com"];
+const DB="https://curva-olvido-f89d1-default-rtdb.europe-west1.firebasedatabase.app/mazosOposicion/academias";
+let CUE=null,TOK=null;try{CUE=JSON.parse(localStorage.getItem(CUE_KEY)||"null")}catch{}
+async function pide(url,opts,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{...opts,signal:c.signal});return{ok:r.ok,status:r.status,d:await r.json().catch(()=>null)}}finally{clearTimeout(t)}}
+async function token(){
+  if(TOK&&TOK.exp>Date.now()+6e4)return TOK.t;
+  const r=await pide("https://securetoken.googleapis.com/v1/token?key="+FB_KEY,{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(CUE.rt)},12e3);
+  if(!r.ok)throw Error("la sesión ha caducado: vuelve a entrar en Oposinator");
+  if(r.d.refresh_token&&r.d.refresh_token!==CUE.rt){CUE.rt=r.d.refresh_token;try{localStorage.setItem(CUE_KEY,JSON.stringify(CUE))}catch{}}
+  TOK={t:r.d.id_token,exp:Date.now()+(+r.d.expires_in||3600)*1e3};return TOK.t;
+}
+const db=async(p,o)=>pide(DB+p+".json?auth="+encodeURIComponent(await token()),o||{},6e4);
+const idb=new Promise(res=>{try{const r=indexedDB.open("oposinator-academias",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch{res(null)}});
+const idbDo=async(m,f)=>{const d=await idb;if(!d)return null;return new Promise(res=>{try{const t=d.transaction("kv",m),q=f(t.objectStore("kv"));t.oncomplete=()=>res(q.result??null);t.onerror=t.onabort=()=>res(null)}catch{res(null)}})};
+const aviso=h=>{$('card').innerHTML='<div class="gate">'+h+'</div>'};
+const valido=L=>Array.isArray(L)&&L.length>0&&L.every(r=>Array.isArray(r)&&r.length>=9&&typeof r[0]==="string"&&TIT[r[1]]&&(r[2]&3)&&r.slice(3,7).every(x=>typeof x==="string"&&x)&&[0,1,2].includes(r[7]));
+function pedirArchivo(){aviso('<p><b>'+(Q.length?'Cambiar el archivo de preguntas':'Falta subir las preguntas')+'</b></p><p>Elige el archivo <b>academias-oposinator.json</b>. Solo hay que hacerlo una vez: después se descargan solas en tus otros dispositivos.</p><input type="file" id="file" accept=".json,application/json" aria-label="Archivo de preguntas"><button class="next-btn" data-act="upload">Subir preguntas</button>'+(Q.length?'<button class="link" data-act="reload">Cancelar</button>':'')+'<p id="umsg" role="status"></p>')}
+async function subir(b){
+  const m=t=>$('umsg').textContent=t,f=$('file').files[0];if(!f)return m('Elige antes el archivo.');
+  b.disabled=true;m('Subiendo… puede tardar un minuto.');
+  try{
+    let d;try{d=JSON.parse(await f.text())}catch{}
+    if(!d||d.formato!=="academias-mazos-1"||!valido(d.preguntas))throw Error("ese archivo no es el de las preguntas de academias");
+    const j=JSON.stringify(d.preguntas),v=Date.now();
+    for(const [p,x] of [["/preguntas",j],["/version",v]]){const r=await db(p,{method:"PUT",body:JSON.stringify(x)});if(!r.ok)throw Error(r.status===401||r.status===403?"Firebase no da permiso a esta cuenta":"Firebase ha respondido "+r.status)}
+    await idbDo("readwrite",s=>s.put({v,j},"banco"));location.reload();
+  }catch(e){b.disabled=false;m('No se ha podido subir: '+(e.name==="AbortError"||e instanceof TypeError?"no hay conexión o va muy lenta":e.message)+'.')}
+}
+function empezar(j){
+  const D=JSON.parse(j);if(!valido(D))throw Error("datos");
+  Q=D.map(([id,t,s,q,a,b,c,k,e,ac,r,w,x,h])=>({id,t,s,q,o:[a,b,c],a:k,e,ac,r,w,x,h}));byId={};Q.forEach(q=>byId[q.id]=q);
+  const st=get('',{});wrong=new Set(get('/wrong',[]).filter(i=>byId[i]));
+  if(SRC.some(s=>s[0]===st.src&&Q.some(q=>q.s&s[2])))src=st.src;
+  if(st.top&&(['all','bad'].includes(st.top)||BLK.some(b=>b[0]===st.top)||TIT[st.top]))top=st.top;
+  $('panel').open=st.open??innerWidth>=700;load();
+}
+(async()=>{
+  if(!CUE||!CUE.rt||!CUE.v)return aviso('<p><b>Entra primero en Oposinator</b></p><p>Esta página usa la misma cuenta.</p><a href="./">Ir a Oposinator</a>');
+  if(!ADMIN.includes(String(CUE.email).toLowerCase()))return aviso('<p><b>Este apartado no está disponible para tu cuenta.</b></p><a href="./">Volver a Oposinator</a>');
+  const c=await idbDo("readonly",s=>s.get("banco"));let lista=false;
+  // Con copia guardada se empieza al momento, también sin conexión. Solo se descarga si hay una versión nueva.
+  if(c&&c.j)try{empezar(c.j);lista=true}catch{}
+  if(!navigator.onLine&&lista)return;
+  try{
+    const r=await db("/version");if(!r.ok)throw Error(r.status===401||r.status===403?"Firebase no da permiso a esta cuenta":"Firebase ha respondido "+r.status);
+    if(!r.d){if(!lista)pedirArchivo();return}
+    if(lista&&c.v===r.d)return;
+    const p=await db("/preguntas");if(!p.ok||typeof p.d!=="string")throw Error("no se han podido descargar las preguntas");
+    empezar(p.d);await idbDo("readwrite",s=>s.put({v:r.d,j:p.d},"banco"));
+  }catch(e){if(!lista)aviso('<p><b>No se han podido cargar las preguntas</b></p><p>'+esc(e.name==="AbortError"||e instanceof TypeError?'Necesitas conexión la primera vez. Después funciona sin ella.':'Motivo: '+e.message+'.')+'</p><button class="next-btn" data-act="reload">Reintentar</button>')}
+})();
+}
+</script></body></html>
